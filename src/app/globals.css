@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@import "mapbox-gl/dist/mapbox-gl.css";
+
+@theme {
+  --color-navy-900: #0c1b33;
+  --color-navy-800: #122b4d;
+  --color-navy-700: #1a3a5c;
+  --color-navy-600: #23507a;
+  --color-navy-500: #2e5a88;
+  --color-navy-400: #3d7ab8;
+  --color-navy-300: #6b9fd4;
+  --color-navy-200: #a3c4e8;
+  --color-navy-100: #d4e4f5;
+  --color-navy-50: #ebf2fa;
+
+  --color-gov-green-600: #16a34a;
+  --color-gov-green-500: #22c55e;
+  --color-gov-green-400: #4ade80;
+  --color-gov-green-100: #dcfce7;
+  --color-gov-green-50: #f0fdf4;
+
+  --color-gov-gold-500: #eab308;
+  --color-gov-gold-400: #facc15;
+}
+
+@layer base {
+  body {
+    font-family: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+.skeleton-pulse {
+  animation: pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.chat-enter {
+  animation: chatSlideUp 0.22s ease-out;
+}
+
+@keyframes chatSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.typing-dot {
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.mapboxgl-popup-content {
+  border-radius: 14px !important;
+  padding: 14px !important;
+  box-shadow: 0 20px 35px -10px rgba(12, 27, 51, 0.28) !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.mapboxgl-popup-close-button {
+  font-size: 18px !important;
+  padding: 4px 8px !important;
+  color: #64748b !important;
+}
