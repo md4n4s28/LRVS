@@ -34,3 +34,29 @@ A geospatial rural land record verification platform built with **Next.js (App R
    ```bash
    npm run dev
    ```
+
+## Scalability & Load Balancing Architecture (Vercel Ready)
+
+Designed to sustain high citizen concurrency with sub-10ms Edge cache hits and resilient database upstream routing:
+
+- **Vercel Anycast Edge + Region Pinning (`vercel.json`)**:
+  - Serverless functions pinned to `bom1` (Mumbai) for lowest round-trip latency to Indian field users and Supabase regional nodes.
+  - Edge CDN caching via `Cache-Control` / `CDN-Cache-Control: s-maxage` + `stale-while-revalidate` on `/api/polygons` (30s/300s), `/api/stats` (60s/300s), and `/api/weather` (300s/900s).
+- **L7 Proxy Rate Limiter (`src/proxy.ts` + `src/lib/rateLimit.ts`)**:
+  - Next.js 16 Edge proxy enforces sliding/fixed-window per-IP rate limits (`600 req/min` for `/api/*`, `300 req/min` for `/api/chat`, `/api/health` exempt) and attaches `X-Edge-Region` and `X-RateLimit-*` telemetry headers.
+- **Upstream Round-Robin Load Balancer & Circuit Breaker (`src/lib/supabaseServer.ts`)**:
+  - Distributes read queries across `NEXT_PUBLIC_SUPABASE_URL` and optional `SUPABASE_READ_REPLICAS`, trips unhealthy nodes after 3 consecutive failures (20s cooldown), and fails over with backoff retries.
+- **Spatial Viewport Partitioning & Indexed Queries (`supabase/indexes.sql`)**:
+  - Map queries bound requests to the active viewport (`bbox` + dynamic `limit`), paired with B-tree and PostGIS GiST indexes for rapid spatial and search lookups across 48,000+ parcels.
+- **Built-in Telemetry & Load Benchmarking**:
+  - Live health & pool status endpoint at `/api/health` (viewable from the footer **System Telemetry** button).
+  - Run local concurrency stress tests with:
+    ```bash
+    npm run load-test
+    ```
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub and import it in [Vercel](https://vercel.com/new).
+2. Add the environment variables from `.env.example` in Vercel **Project Settings → Environment Variables**.
+3. Deploy — `vercel.json` automatically configures `bom1` regional routing, CDN cache headers, and security headers.

@@ -1,4 +1,10 @@
 import { computeAreaSqMeters } from "@/lib/wkt";
+import {
+  fetchSupabaseRaw,
+  getSupabaseHeaders,
+  MAP_COLUMNS,
+  SUPABASE_BASE_URL,
+} from "@/lib/supabaseServer";
 import type {
   DetectPolygonRequest,
   DetectPolygonResult,
@@ -7,77 +13,28 @@ import type {
   PolygonRecord,
 } from "@/types/polygon";
 
-function normalizeSupabaseRestUrl(raw?: string): string {
-  const fallback = "https://jkdxmwewhjtrdnnomcfu.supabase.co/rest/v1";
-  const base = (raw || fallback).trim().replace(/\/+$/, "");
-  return base.endsWith("/rest/v1") ? base : `${base}/rest/v1`;
+export interface PortalStats {
+  totalCount: number;
+  verifiedCount: number;
+  crops: string[];
+  avgConfidence: number;
+  highConfCount: number;
+  medConfCount: number;
+  lowConfCount: number;
+  sampleSize: number;
 }
 
-const SUPABASE_BASE_URL = normalizeSupabaseRestUrl(
-  process.env.NEXT_PUBLIC_SUPABASE_URL
-);
-
-const SUPABASE_KEY = (
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  "sb_publishable_QnVoH3B86-77Atroq_W_TQ_yQfvcIJn"
-).trim();
-
-const MAP_COLUMNS = [
-  "polygon_id",
-  "geometry_wkt",
-  "centroid_x",
-  "centroid_y",
-  "owner_name",
-  "bho_id",
-  "field_label",
-  "ground_truth",
-  "crop_type",
-  "confidence_mean",
-  "confidence_median",
-  "confidence_min",
-  "google_maps_url",
-].join(",");
-
-const LIGHT_COLUMNS = [
-  "polygon_id",
-  "centroid_x",
-  "centroid_y",
-  "owner_name",
-  "bho_id",
-  "field_label",
-  "ground_truth",
-  "crop_type",
-  "confidence_mean",
-  "confidence_median",
-  "confidence_min",
-  "google_maps_url",
-].join(",");
+export interface ViewportBounds {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}
 
 const queryCache = new Map<string, { value: PaginatedPolygonsResult; ts: number }>();
 const CLIENT_CACHE_TTL_MS = 30_000;
 
-function getHeaders(extra?: Record<string, string>): Record<string, string> {
-  return {
-    apikey: SUPABASE_KEY,
-    Authorization: `Bearer ${SUPABASE_KEY}`,
-    "Content-Type": "application/json",
-    Prefer: "return=representation",
-    ...extra,
-  };
-}
-
-function parseContentRangeTotal(header: string | null): number | null {
-  if (!header) return null;
-  const slashIdx = header.indexOf("/");
-  if (slashIdx === -1) return null;
-  const rawTotal = header.slice(slashIdx + 1).trim();
-  if (rawTotal === "*") return null;
-  const parsed = Number(rawTotal);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
 function enrichPolygonAreas(records: PolygonRecord[], offset = 0): PolygonRecord[] {
-  // Demo adjacent overlap helper if first two rows share geometry or 2nd lacks WKT
   const firstWkt = records[0]?.geometry_wkt;
   if (
     offset === 0 &&
@@ -96,6 +53,7 @@ function enrichPolygonAreas(records: PolygonRecord[], offset = 0): PolygonRecord
 
   return records.map((rec) => {
     if (!rec.geometry_wkt) return rec;
+    if (typeof rec.area_sq_m === "number") return rec;
     const sqM = computeAreaSqMeters(rec.geometry_wkt);
     return {
       ...rec,
@@ -105,40 +63,6 @@ function enrichPolygonAreas(records: PolygonRecord[], offset = 0): PolygonRecord
   });
 }
 
-async function supabaseGetWithCount(
-  path: string
-): Promise<{ data: PolygonRecord[]; totalCount: number | null }> {
-  const url = `${SUPABASE_BASE_URL}${path}`;
-  const res = await fetch(url, {
-    headers: getHeaders({ Prefer: "count=exact" }),
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    const text = await res.text();
-    if (res.status === 404 && text.includes("PGRST205") && path.startsWith("/Polygons")) {
-      const lowerUrl = `${SUPABASE_BASE_URL}${path.replace("/Polygons", "/polygons")}`;
-      const retry = await fetch(lowerUrl, {
-        headers: getHeaders({ Prefer: "count=exact" }),
-        cache: "no-store",
-      });
-      if (retry.ok) {
-        const totalCount = parseContentRangeTotal(retry.headers.get("content-range"));
-        const data = (await retry.json()) as PolygonRecord[];
-        return { data, totalCount };
-      }
-    }
-    throw new Error(`Supabase API error (${res.status}): ${text}`);
-  }
-
-  const totalCount = parseContentRangeTotal(res.headers.get("content-range"));
-  const data = (await res.json()) as PolygonRecord[];
-  return { data, totalCount };
-}
-
-/**
- * Scalable paginated & server-filtered polygon fetcher with exact total count and precomputed areas.
- */
 export async function fetchPolygonsPage(
   options: PolygonQueryOptions = {}
 ): Promise<PaginatedPolygonsResult> {
@@ -155,62 +79,75 @@ export async function fetchPolygonsPage(
   } = options;
 
   const params = new URLSearchParams();
-  params.set("select", includeGeometry ? MAP_COLUMNS : LIGHT_COLUMNS);
-  params.set("order", orderBy);
   params.set("limit", String(limit));
   params.set("offset", String(offset));
+  if (search) params.set("search", search);
+  if (searchField !== "all") params.set("searchField", searchField);
+  if (status !== "all") params.set("status", status);
+  if (cropType && cropType !== "all") params.set("cropType", cropType);
+  if (minConfidence > 0) params.set("minConfidence", String(minConfidence));
+  if (orderBy !== "polygon_id.asc") params.set("orderBy", orderBy);
+  if (!includeGeometry) params.set("includeGeometry", "false");
 
-  if (status === "verified") {
-    params.set("ground_truth", "eq.true");
-  } else if (status === "pending") {
-    params.set("ground_truth", "eq.false");
+  const cacheKey = `page:${params.toString()}`;
+  const hit = queryCache.get(cacheKey);
+  if (hit && Date.now() - hit.ts < CLIENT_CACHE_TTL_MS) {
+    return hit.value;
   }
 
-  if (cropType && cropType !== "all") {
-    params.set("crop_type", `eq.${cropType}`);
-  }
-
-  if (minConfidence > 0) {
-    params.set("confidence_mean", `gte.${(minConfidence / 100).toFixed(2)}`);
-  }
-
-  const cleanSearch = search.trim().replace(/[(),]/g, "");
-  if (cleanSearch) {
-    switch (searchField) {
-      case "polygonId":
-        params.set("polygon_id", `ilike.*${cleanSearch}*`);
-        break;
-      case "bhoId":
-        params.set("bho_id", `ilike.*${cleanSearch}*`);
-        break;
-      case "ownerName":
-        params.set("owner_name", `ilike.*${cleanSearch}*`);
-        break;
-      case "cropType":
-        params.set("crop_type", `ilike.*${cleanSearch}*`);
-        break;
-      default:
-        params.set(
-          "or",
-          `(polygon_id.ilike.*${cleanSearch}*,owner_name.ilike.*${cleanSearch}*,bho_id.ilike.*${cleanSearch}*,crop_type.ilike.*${cleanSearch}*)`
-        );
-        break;
+  if (typeof window !== "undefined") {
+    const res = await fetch(`/api/polygons?${params.toString()}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `API error (${res.status})`);
     }
+    const raw = (await res.json()) as PaginatedPolygonsResult;
+    const enriched: PaginatedPolygonsResult = {
+      data: enrichPolygonAreas(raw.data, offset),
+      totalCount: raw.totalCount,
+    };
+    queryCache.set(cacheKey, { value: enriched, ts: Date.now() });
+    return enriched;
   }
 
-  const path = `/Polygons?${params.toString()}`;
-  const cached = queryCache.get(path);
-  if (cached && Date.now() - cached.ts < CLIENT_CACHE_TTL_MS) {
-    return cached.value;
-  }
-
-  const { data, totalCount } = await supabaseGetWithCount(path);
-  const result: PaginatedPolygonsResult = {
-    data: enrichPolygonAreas(data, offset),
-    totalCount,
+  // Direct server fallback when called outside browser
+  const raw = await fetchSupabaseRaw(
+    `/Polygons?select=${MAP_COLUMNS}&order=${orderBy}&limit=${limit}&offset=${offset}`,
+    { Prefer: "count=exact" }
+  );
+  return {
+    data: enrichPolygonAreas(raw.data, offset),
+    totalCount: raw.totalCount,
   };
-  queryCache.set(path, { value: result, ts: Date.now() });
-  return result;
+}
+
+export async function fetchPolygonsInBounds(
+  bounds: ViewportBounds,
+  limit = 150
+): Promise<PolygonRecord[]> {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: "0",
+    west: bounds.west.toFixed(6),
+    south: bounds.south.toFixed(6),
+    east: bounds.east.toFixed(6),
+    north: bounds.north.toFixed(6),
+  });
+
+  const res = await fetch(`/api/polygons?${params.toString()}`);
+  if (!res.ok) {
+    throw new Error(`Viewport fetch error (${res.status})`);
+  }
+  const raw = (await res.json()) as PaginatedPolygonsResult;
+  return enrichPolygonAreas(raw.data, 1);
+}
+
+export async function fetchPortalStats(): Promise<PortalStats> {
+  const res = await fetch("/api/stats");
+  if (!res.ok) {
+    throw new Error(`Stats fetch error (${res.status})`);
+  }
+  return res.json() as Promise<PortalStats>;
 }
 
 export async function fetchPolygonsForMap(
@@ -224,19 +161,21 @@ export async function fetchPolygonsForMap(
 export async function fetchPolygonById(
   polygonId: string
 ): Promise<PolygonRecord | null> {
-  const { data } = await supabaseGetWithCount(
-    `/Polygons?select=${MAP_COLUMNS}&polygon_id=eq.${encodeURIComponent(polygonId)}&limit=1`
+  if (typeof window !== "undefined") {
+    const res = await fetch(
+      `/api/polygons?polygonId=${encodeURIComponent(polygonId)}`
+    );
+    if (!res.ok) return null;
+    const raw = (await res.json()) as PaginatedPolygonsResult;
+    return raw.data[0] ? enrichPolygonAreas([raw.data[0]], 1)[0] : null;
+  }
+
+  const { data } = await fetchSupabaseRaw(
+    `/Polygons?select=${MAP_COLUMNS}&polygon_id=eq.${encodeURIComponent(
+      polygonId
+    )}&limit=1`
   );
   return data[0] ? enrichPolygonAreas([data[0]], 1)[0] : null;
-}
-
-export async function fetchAllPolygonsForRag(
-  limit = 1000
-): Promise<{ data: PolygonRecord[]; totalCount: number | null }> {
-  const { data, totalCount } = await supabaseGetWithCount(
-    `/Polygons?select=${LIGHT_COLUMNS}&order=polygon_id.asc&limit=${limit}&offset=0`
-  );
-  return { data, totalCount };
 }
 
 export async function detectAndAssignPolygon(
@@ -245,7 +184,7 @@ export async function detectAndAssignPolygon(
   const url = `${SUPABASE_BASE_URL}/rpc/detect_and_assign_polygon`;
   const res = await fetch(url, {
     method: "POST",
-    headers: getHeaders(),
+    headers: getSupabaseHeaders(),
     body: JSON.stringify(payload),
   });
 

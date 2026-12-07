@@ -27,7 +27,11 @@ import { useLanguage } from "@/components/LanguageProvider";
 import ParcelMiniShape from "@/components/ParcelMiniShape";
 import SearchBar, { type SearchFieldType } from "@/components/SearchBar";
 import DigitalPassbookModal from "@/components/map/DigitalPassbookModal";
-import { fetchPolygonsPage } from "@/lib/supabase";
+import {
+  fetchPolygonsPage,
+  fetchPortalStats,
+  type PortalStats,
+} from "@/lib/supabase";
 import type { PolygonRecord } from "@/types/polygon";
 
 interface KpiCardData {
@@ -44,7 +48,7 @@ export default function HomePage() {
   const router = useRouter();
   const { t } = useLanguage();
   const [polygons, setPolygons] = useState<PolygonRecord[]>([]);
-  const [totalCount, setTotalCount] = useState<number | null>(null);
+  const [portalStats, setPortalStats] = useState<PortalStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tableTab, setTableTab] = useState<"all" | "verified" | "highConf">("all");
@@ -52,11 +56,14 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    fetchPolygonsPage({ limit: 200, offset: 0, includeGeometry: true })
-      .then((res) => {
+    Promise.all([
+      fetchPolygonsPage({ limit: 50, offset: 0, includeGeometry: true }),
+      fetchPortalStats(),
+    ])
+      .then(([pageRes, statsRes]) => {
         if (!active) return;
-        setPolygons(res.data);
-        setTotalCount(res.totalCount);
+        setPolygons(pageRes.data);
+        setPortalStats(statsRes);
       })
       .catch((err) => {
         console.error("Failed to fetch polygons:", err);
@@ -77,21 +84,20 @@ export default function HomePage() {
 
   const stats = useMemo(() => {
     const loaded = polygons.length;
-    const total = totalCount ?? loaded;
-    const verified = polygons.filter((p) => p.ground_truth === true).length;
-    const crops = Array.from(
-      new Set(polygons.map((p) => p.crop_type).filter(Boolean))
-    ) as string[];
-    const confValues = polygons
-      .map((p) => p.confidence_mean)
-      .filter((v): v is number => typeof v === "number");
-    const avgConfidence =
-      confValues.length > 0
-        ? (confValues.reduce((a, b) => a + b, 0) / confValues.length) * 100
-        : 0;
-    const highConfCount = confValues.filter((v) => v >= 0.6).length;
-    const medConfCount = confValues.filter((v) => v >= 0.45 && v < 0.6).length;
-    const lowConfCount = confValues.filter((v) => v < 0.45).length;
+    const total = portalStats?.totalCount ?? loaded;
+    const verified =
+      portalStats?.verifiedCount ??
+      polygons.filter((p) => p.ground_truth === true).length;
+    const crops =
+      portalStats?.crops ??
+      (Array.from(
+        new Set(polygons.map((p) => p.crop_type).filter(Boolean))
+      ) as string[]);
+    const avgConfidence = portalStats?.avgConfidence ?? 0;
+    const highConfCount = portalStats?.highConfCount ?? 0;
+    const medConfCount = portalStats?.medConfCount ?? 0;
+    const lowConfCount = portalStats?.lowConfCount ?? 0;
+    const sampleSize = portalStats?.sampleSize || loaded || 1;
     const mappedAreaHa = polygons.reduce(
       (sum, p) => sum + (p.area_hectares ?? 0),
       0
@@ -106,9 +112,10 @@ export default function HomePage() {
       highConfCount,
       medConfCount,
       lowConfCount,
+      sampleSize,
       mappedAreaHa,
     };
-  }, [polygons, totalCount]);
+  }, [polygons, portalStats]);
 
   const spotlightParcel = useMemo(() => {
     if (polygons.length === 0) return null;
@@ -182,10 +189,10 @@ export default function HomePage() {
           label: t("kpiVerified"),
           value: stats.verified.toLocaleString(),
           subtext: `${
-            stats.loaded > 0
-              ? ((stats.verified / stats.loaded) * 100).toFixed(1)
-              : "0.0"
-          }% of sample`,
+            stats.total > 0
+              ? ((stats.verified / stats.total) * 100).toFixed(2)
+              : "0.00"
+          }% of total DB`,
           tone: "positive",
           accent: "border-t-gov-green-500",
           icon: ShieldCheck,
@@ -256,7 +263,7 @@ export default function HomePage() {
   };
 
   const verifiedPct =
-    stats.loaded > 0 ? Math.min(100, (stats.verified / stats.loaded) * 100) : 0;
+    stats.total > 0 ? Math.min(100, (stats.verified / stats.total) * 100) : 0;
   const donutRadius = 32;
   const donutCirc = 2 * Math.PI * donutRadius;
   const donutStrokeDash = (verifiedPct / 100) * donutCirc;
@@ -283,7 +290,9 @@ export default function HomePage() {
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-gov-green-500/30 bg-gov-green-500/10 px-4 py-1.5 text-xs font-semibold text-gov-green-400">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gov-green-400" />
                 {t("heroBadge")}
-                {totalCount ? ` • ${totalCount.toLocaleString()} Parcels` : ""}
+                {portalStats
+                  ? ` • ${portalStats.totalCount.toLocaleString()} Parcels`
+                  : ""}
               </div>
 
               <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
@@ -491,7 +500,7 @@ export default function HomePage() {
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-600">
                   <BarChart3 className="h-4 w-4 text-navy-600" />
                   <span>
-                    Geospatial Telemetry ({stats.loaded} sampled •{" "}
+                    Geospatial Telemetry ({stats.sampleSize} sampled •{" "}
                     {stats.mappedAreaHa.toFixed(1)} ha /{" "}
                     {((stats.mappedAreaHa * 10000) / 2529.29).toFixed(0)} bigha)
                   </span>
@@ -538,7 +547,7 @@ export default function HomePage() {
                       </span>{" "}
                       verified •{" "}
                       <span className="font-bold text-gray-700">
-                        {stats.loaded - stats.verified}
+                        {(stats.total - stats.verified).toLocaleString()}
                       </span>{" "}
                       pending
                     </p>
@@ -558,19 +567,19 @@ export default function HomePage() {
                     <div
                       className="bg-gov-green-500 transition-all"
                       style={{
-                        width: `${(stats.highConfCount / stats.loaded) * 100}%`,
+                        width: `${(stats.highConfCount / stats.sampleSize) * 100}%`,
                       }}
                     />
                     <div
                       className="bg-amber-400 transition-all"
                       style={{
-                        width: `${(stats.medConfCount / stats.loaded) * 100}%`,
+                        width: `${(stats.medConfCount / stats.sampleSize) * 100}%`,
                       }}
                     />
                     <div
                       className="bg-rose-400 transition-all"
                       style={{
-                        width: `${(stats.lowConfCount / stats.loaded) * 100}%`,
+                        width: `${(stats.lowConfCount / stats.sampleSize) * 100}%`,
                       }}
                     />
                   </div>

@@ -87,25 +87,20 @@ export default function ParcelInspectorDrawer({
       if (active) setWeather({ loading: true, error: false });
     });
 
-    fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,wind_speed_10m&hourly=soil_moisture_3_to_9cm&timezone=auto`
-    )
-      .then((res) => res.json())
+    fetch(`/api/weather?lat=${lat}&longitude=${lng}&lng=${lng}`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Weather unavailable");
+        return res.json();
+      })
       .then((wx) => {
         if (!active) return;
-        const temp = wx.current?.temperature_2m;
-        const wind = wx.current?.wind_speed_10m;
-        const soil = wx.hourly?.soil_moisture_3_to_9cm?.[0];
-        let cropHint = "Suitable for Wheat";
-        if (typeof temp === "number" && temp > 30) cropHint = "Suitable for Cotton";
-        if (typeof soil === "number" && soil > 0.3) cropHint = "Suitable for Rice";
         setWeather({
           loading: false,
           error: false,
-          temp: temp ?? "—",
-          wind: wind ?? "—",
-          soil: soil ?? "N/A",
-          cropHint,
+          temp: wx.temp ?? "—",
+          wind: wx.wind ?? "—",
+          soil: wx.soil ?? "N/A",
+          cropHint: wx.cropHint ?? "Suitable for Wheat",
         });
       })
       .catch(() => {

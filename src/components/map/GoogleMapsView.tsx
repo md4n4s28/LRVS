@@ -18,6 +18,11 @@ interface GoogleMapInstance {
   fitBounds: (bounds: unknown, padding?: number) => void;
   panTo: (latLng: { lat: number; lng: number }) => void;
   setZoom: (z: number) => void;
+  getBounds: () => {
+    getNorthEast: () => { lat: () => number; lng: () => number };
+    getSouthWest: () => { lat: () => number; lng: () => number };
+  } | null;
+  addListener: (event: string, cb: () => void) => void;
 }
 
 interface GooglePolygonInstance {
@@ -67,6 +72,7 @@ export default function GoogleMapsView({
   getColor,
   onSelectPolygon,
   onHoverPolygon,
+  onViewportChange,
 }: {
   apiKey: string;
   polygons: PolygonRecord[];
@@ -78,6 +84,12 @@ export default function GoogleMapsView({
   getColor: (poly: PolygonRecord, idx: number) => string;
   onSelectPolygon: (poly: PolygonRecord) => void;
   onHoverPolygon: (poly: PolygonRecord | null) => void;
+  onViewportChange?: (bounds: {
+    west: number;
+    south: number;
+    east: number;
+    north: number;
+  }) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<GoogleMapInstance | null>(null);
@@ -88,6 +100,7 @@ export default function GoogleMapsView({
   const getColorRef = useRef(getColor);
   const onSelectRef = useRef(onSelectPolygon);
   const onHoverRef = useRef(onHoverPolygon);
+  const onViewportRef = useRef(onViewportChange);
 
   useEffect(() => {
     getColorRef.current = getColor;
@@ -100,6 +113,10 @@ export default function GoogleMapsView({
   useEffect(() => {
     onHoverRef.current = onHoverPolygon;
   }, [onHoverPolygon]);
+
+  useEffect(() => {
+    onViewportRef.current = onViewportChange;
+  }, [onViewportChange]);
 
   const [sdkReady, setSdkReady] = useState(false);
   const [sdkError, setSdkError] = useState<string | null>(null);
@@ -123,6 +140,18 @@ export default function GoogleMapsView({
           fullscreenControl: true,
         });
         mapRef.current = map;
+        map.addListener("idle", () => {
+          const b = map.getBounds();
+          if (!b || !onViewportRef.current) return;
+          const ne = b.getNorthEast();
+          const sw = b.getSouthWest();
+          onViewportRef.current({
+            west: sw.lng(),
+            south: sw.lat(),
+            east: ne.lng(),
+            north: ne.lat(),
+          });
+        });
         setSdkReady(true);
       })
       .catch((err) => {

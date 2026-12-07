@@ -13,6 +13,7 @@ import {
   Mountain,
   Palette,
   Play,
+  Radar,
   RotateCcw,
   Scale,
   SlidersHorizontal,
@@ -30,6 +31,7 @@ import AiSatelliteScanModal from "@/components/map/AiSatelliteScanModal";
 import ConflictReportModal from "@/components/map/ConflictReportModal";
 import GoogleMapsView from "@/components/map/GoogleMapsView";
 import ParcelInspectorDrawer from "@/components/map/ParcelInspectorDrawer";
+import type { ViewportBounds } from "@/lib/supabase";
 import type { PolygonRecord } from "@/types/polygon";
 
 const MAPBOX_TOKEN = (
@@ -144,6 +146,8 @@ interface BhoomiMapProps {
   initialDisputeMode?: boolean;
   initialDemo?: "verified" | "conflict" | null;
   onOpenGpsModal?: () => void;
+  onScanViewport?: (bounds: ViewportBounds) => void;
+  scanningViewport?: boolean;
   colorMode: ColorMode;
   onColorModeChange: (mode: ColorMode) => void;
 }
@@ -179,6 +183,8 @@ export default function BhoomiMap({
   initialDisputeMode = false,
   initialDemo = null,
   onOpenGpsModal,
+  onScanViewport,
+  scanningViewport = false,
   colorMode,
   onColorModeChange,
 }: BhoomiMapProps) {
@@ -206,6 +212,7 @@ export default function BhoomiMap({
   const [disputeSelection, setDisputeSelection] = useState<PolygonRecord[]>([]);
   const [scanPolygon, setScanPolygon] = useState<PolygonRecord | null>(null);
   const [hoverInfo, setHoverInfo] = useState<HoverPreview | null>(null);
+  const viewportBoundsRef = useRef<ViewportBounds | null>(null);
 
   const polygonsRef = useRef<PolygonRecord[]>(polygons);
   const disputeModeRef = useRef(disputeMode);
@@ -613,6 +620,17 @@ export default function BhoomiMap({
       attachLayers(map);
     });
 
+    map.on("moveend", () => {
+      const b = map.getBounds();
+      if (!b) return;
+      viewportBoundsRef.current = {
+        west: b.getWest(),
+        south: b.getSouth(),
+        east: b.getEast(),
+        north: b.getNorth(),
+      };
+    });
+
     return () => {
       map.remove();
       mapRef.current = null;
@@ -882,6 +900,9 @@ export default function BhoomiMap({
               });
             }
           }}
+          onViewportChange={(bounds) => {
+            viewportBoundsRef.current = bounds;
+          }}
         />
       ) : (
         <div ref={containerRef} className="h-full w-full" />
@@ -1060,6 +1081,23 @@ export default function BhoomiMap({
               </div>
             )}
           </div>
+
+          {onScanViewport && (
+            <button
+              type="button"
+              disabled={scanningViewport}
+              onClick={() => {
+                if (viewportBoundsRef.current) {
+                  onScanViewport(viewportBoundsRef.current);
+                }
+              }}
+              title="Fetch polygons inside current map screen"
+              className="flex cursor-pointer items-center gap-1 rounded-xl border border-gov-green-300 bg-gov-green-50/95 px-2.5 py-2 text-[11px] font-bold text-gov-green-700 shadow-lg backdrop-blur-md transition-colors hover:bg-gov-green-100 disabled:opacity-50"
+            >
+              <Radar className={`h-3.5 w-3.5 ${scanningViewport ? "animate-spin" : ""}`} />
+              {scanningViewport ? "Scanning..." : "Scan Area"}
+            </button>
+          )}
 
           {onOpenGpsModal && (
             <button

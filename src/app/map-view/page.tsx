@@ -3,7 +3,12 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { fetchPolygonById, fetchPolygonsPage } from "@/lib/supabase";
+import {
+  fetchPolygonById,
+  fetchPolygonsInBounds,
+  fetchPolygonsPage,
+  type ViewportBounds,
+} from "@/lib/supabase";
 import { useLanguage } from "@/components/LanguageProvider";
 import BhoomiMap, { type ColorMode } from "@/components/map/BhoomiMap";
 import PolygonSidebar from "@/components/map/PolygonSidebar";
@@ -34,6 +39,7 @@ function MapViewContent() {
   const [gpsModalOpen, setGpsModalOpen] = useState(initialGps);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [colorMode, setColorMode] = useState<ColorMode>("status");
+  const [scanningViewport, setScanningViewport] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -96,6 +102,22 @@ function MapViewContent() {
     },
     [offset, loadingMore, hasMore]
   );
+
+  const handleScanViewport = useCallback(async (bounds: ViewportBounds) => {
+    try {
+      setScanningViewport(true);
+      const areaPolygons = await fetchPolygonsInBounds(bounds, 150);
+      setPolygons((prev) => {
+        const seen = new Set(prev.map((p) => p.polygon_id));
+        const fresh = areaPolygons.filter((p) => !seen.has(p.polygon_id));
+        return fresh.length > 0 ? [...prev, ...fresh] : prev;
+      });
+    } catch (err) {
+      console.error("Viewport scan failed:", err);
+    } finally {
+      setScanningViewport(false);
+    }
+  }, []);
 
   const handleSelectMatchedFromGps = async (id: string) => {
     if (!polygons.some((p) => p.polygon_id === id)) {
@@ -174,6 +196,8 @@ function MapViewContent() {
             initialDisputeMode={initialDispute}
             initialDemo={initialDemo}
             onOpenGpsModal={() => setGpsModalOpen(true)}
+            onScanViewport={handleScanViewport}
+            scanningViewport={scanningViewport}
             colorMode={colorMode}
             onColorModeChange={setColorMode}
           />

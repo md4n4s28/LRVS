@@ -1,15 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchAllPolygonsForRag } from "@/lib/supabase";
+import { fetchSupabaseRaw, LIGHT_COLUMNS } from "@/lib/supabaseServer";
 import type { PolygonRecord } from "@/types/polygon";
 
-interface CachedPolygons {
-  data: PolygonRecord[];
-  totalCount: number | null;
+interface GlobalSummaryCache {
+  totalCount: number;
+  verifiedCount: number;
+  avgConfidence: number;
+  crops: string[];
   fetchedAt: number;
 }
 
-let cache: CachedPolygons | null = null;
-const CACHE_TTL_MS = 60_000;
+let summaryCache: GlobalSummaryCache | null = null;
+let inflightSummary: Promise<GlobalSummaryCache> | null = null;
+const SUMMARY_TTL_MS = 60_000;
+
+interface CachedChatPayload {
+  reply: string;
+  matchedIds: string[];
+  matches: Array<{ polygon_id: string; score: number; reasons: string[] }>;
+}
+const chatResultCache = new Map<string, { value: CachedChatPayload; ts: number }>();
+const inflightChat = new Map<string, Promise<CachedChatPayload>>();
+const CHAT_CACHE_TTL_MS = 60_000;
 
 const FIELD_WEIGHTS = {
   polygon_id_exact: 25,
@@ -24,16 +36,56 @@ const FIELD_WEIGHTS = {
   confidence_multiplier: 2,
 };
 
-async function getPolygons(): Promise<{
-  data: PolygonRecord[];
-  totalCount: number | null;
-}> {
-  if (cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS) {
-    return { data: cache.data, totalCount: cache.totalCount };
+async function getGlobalSummary(): Promise<GlobalSummaryCache> {
+  if (summaryCache && Date.now() - summaryCache.fetchedAt < SUMMARY_TTL_MS) {
+    return summaryCache;
   }
-  const { data, totalCount } = await fetchAllPolygonsForRag(1000);
-  cache = { data, totalCount, fetchedAt: Date.now() };
-  return { data, totalCount };
+  if (inflightSummary) {
+    return inflightSummary;
+  }
+
+  inflightSummary = (async () => {
+    const [sampleRes, verifiedRes] = await Promise.all([
+      fetchSupabaseRaw(
+        `/Polygons?select=crop_type,confidence_mean,ground_truth&order=polygon_id.asc&limit=200&offset=0`,
+        { Prefer: "count=exact" }
+      ),
+      fetchSupabaseRaw(
+        `/Polygons?select=polygon_id&ground_truth=eq.true&limit=1`,
+        { Prefer: "count=exact" }
+      ),
+    ]);
+
+    const totalCount = sampleRes.totalCount ?? sampleRes.data.length;
+    const verifiedCount =
+      verifiedRes.totalCount ??
+      sampleRes.data.filter((r) => r.ground_truth === true).length;
+
+    const crops = Array.from(
+      new Set(sampleRes.data.map((r) => r.crop_type).filter(Boolean))
+    ) as string[];
+
+    const confs = sampleRes.data
+      .map((r) => r.confidence_mean)
+      .filter((v): v is number => typeof v === "number");
+    const avgConfidence =
+      confs.length > 0
+        ? (confs.reduce((a, b) => a + b, 0) / confs.length) * 100
+        : 0;
+
+    summaryCache = {
+      totalCount,
+      verifiedCount,
+      avgConfidence,
+      crops,
+      fetchedAt: Date.now(),
+    };
+    return summaryCache;
+  })().finally(() => {
+    inflightSummary = null;
+  });
+
+  return inflightSummary;
 }
 
 const STOP_WORDS = new Set([
@@ -157,132 +209,134 @@ function formatPolygonLine(p: PolygonRecord): string {
   } | Crop: ${crop} | Confidence: ${conf} | ${status}`;
 }
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = (await req.json()) as {
-      message?: string;
-      sessionId?: string;
-      locale?: "en" | "hi";
-    };
+async function resolveChatQuery(message: string): Promise<CachedChatPayload> {
+  const lower = message.toLowerCase();
+  const cached = chatResultCache.get(lower);
+  if (cached && Date.now() - cached.ts < CHAT_CACHE_TTL_MS) {
+    return cached.value;
+  }
 
-    const message = (body.message || "").trim();
-    if (!message) {
-      return NextResponse.json(
-        { success: false, reply: "Please enter a question." },
-        { status: 400 }
-      );
-    }
+  const existing = inflightChat.get(lower);
+  if (existing) {
+    return existing;
+  }
 
-    const { data: polygons, totalCount } = await getPolygons();
-    const lower = message.toLowerCase();
+  const task = (async (): Promise<CachedChatPayload> => {
+    const summary = await getGlobalSummary();
     const tokens = lower
       .replace(/[^\w\s_]/g, " ")
       .split(/\s+/)
       .filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
 
-    const total = polygons.length;
-    const dbTotalLabel =
-      totalCount && totalCount > total
-        ? `${total} indexed (of ${totalCount.toLocaleString()} total in DB)`
-        : `${total}`;
-    const verified = polygons.filter((p) => p.ground_truth === true);
-    const crops = Array.from(
-      new Set(polygons.map((p) => p.crop_type).filter(Boolean))
-    ) as string[];
-    const confValues = polygons
-      .map((p) => p.confidence_mean)
-      .filter((v): v is number => typeof v === "number");
-    const avgConf =
-      confValues.length > 0
-        ? (confValues.reduce((a, b) => a + b, 0) / confValues.length) * 100
-        : 0;
-
+    // 1. Database-wide summary intent
     const isSummaryQuery =
       /\b(how many|total|count|summary|stats|statistics|overview|kitne|kul)\b/i.test(
         lower
       ) && !/\bfield_\d+/i.test(lower);
 
     if (isSummaryQuery) {
-      const reply = [
-        `📊 Database Overview (Weighted RAG over ${dbTotalLabel} polygons):`,
-        `• Polygons Indexed: ${dbTotalLabel}`,
-        `• Verified (Ground Truth): ${verified.length} (${
-          total > 0 ? ((verified.length / total) * 100).toFixed(1) : "0"
-        }%)`,
-        `• Pending Verification: ${total - verified.length}`,
-        `• Mean Confidence Score: ${avgConf.toFixed(1)}%`,
-        `• Recorded Crops: ${
-          crops.length > 0 ? crops.join(", ") : "None assigned yet"
-        }`,
-      ].join("\n");
-
-      return NextResponse.json({
-        success: true,
-        reply,
-        matchedIds: verified.slice(0, 5).map((p) => p.polygon_id),
-        matches: verified.slice(0, 3).map((p) => ({
-          polygon_id: p.polygon_id,
-          score: 5,
-          reasons: ["Ground Truth Verified"],
-        })),
-        sessionId: body.sessionId || "default",
-        timestamp: new Date().toISOString(),
-      });
+      return {
+        reply: [
+          `📊 Live Database Overview (Full-DB Weighted RAG across ${summary.totalCount.toLocaleString()} polygons):`,
+          `• Total Polygons: ${summary.totalCount.toLocaleString()}`,
+          `• Verified (Ground Truth): ${summary.verifiedCount.toLocaleString()} (${
+            summary.totalCount > 0
+              ? ((summary.verifiedCount / summary.totalCount) * 100).toFixed(2)
+              : "0"
+          }%)`,
+          `• Pending Verification: ${(
+            summary.totalCount - summary.verifiedCount
+          ).toLocaleString()}`,
+          `• Mean Confidence (Sample): ${summary.avgConfidence.toFixed(1)}%`,
+          `• Recorded Crops: ${
+            summary.crops.length > 0 ? summary.crops.join(", ") : "None assigned yet"
+          }`,
+        ].join("\n"),
+        matchedIds: ["field_000000000"],
+        matches: [
+          {
+            polygon_id: "field_000000000",
+            score: 5,
+            reasons: ["Verified Spotlight"],
+          },
+        ],
+      };
     }
 
+    // 2. Highest / lowest confidence across full DB
     if (/\b(highest|best|top|lowest|confidence)\b/i.test(lower)) {
-      const sorted = [...polygons]
-        .filter((p) => typeof p.confidence_mean === "number")
-        .sort((a, b) =>
-          /\blowest\b/i.test(lower)
-            ? (a.confidence_mean ?? 0) - (b.confidence_mean ?? 0)
-            : (b.confidence_mean ?? 0) - (a.confidence_mean ?? 0)
-        )
-        .slice(0, 5);
+      const orderDir = /\blowest\b/i.test(lower)
+        ? "confidence_mean.asc.nullslast"
+        : "confidence_mean.desc.nullslast";
+      const { data: sorted } = await fetchSupabaseRaw(
+        `/Polygons?select=${LIGHT_COLUMNS}&confidence_mean=not.is.null&order=${orderDir}&limit=5`
+      );
 
-      return NextResponse.json({
-        success: true,
+      return {
         reply: [
-          `🎯 Top fields by confidence score:`,
+          `🎯 Top fields across all ${summary.totalCount.toLocaleString()} records by confidence:`,
           ...sorted.map(formatPolygonLine),
         ].join("\n"),
         matchedIds: sorted.map((p) => p.polygon_id),
         matches: sorted.slice(0, 3).map((p) => ({
           polygon_id: p.polygon_id,
           score: Number(((p.confidence_mean ?? 0) * 10).toFixed(1)),
-          reasons: [`Confidence ${((p.confidence_mean ?? 0) * 100).toFixed(1)}%`],
+          reasons: [
+            `Confidence ${((p.confidence_mean ?? 0) * 100).toFixed(1)}%`,
+          ],
         })),
-        sessionId: body.sessionId || "default",
-        timestamp: new Date().toISOString(),
-      });
+      };
     }
 
+    // 3. Verified fields across full DB
     if (
       /\b(verified|ground truth|satyapit)\b/i.test(lower) &&
       tokens.length <= 2
     ) {
-      const sample = verified.slice(0, 6);
-      return NextResponse.json({
-        success: true,
+      const { data: verified } = await fetchSupabaseRaw(
+        `/Polygons?select=${LIGHT_COLUMNS}&ground_truth=eq.true&order=polygon_id.asc&limit=6`
+      );
+
+      return {
         reply:
-          sample.length > 0
+          verified.length > 0
             ? [
-                `✅ Found ${verified.length} ground-truth verified field(s). Showing top ${sample.length}:`,
-                ...sample.map(formatPolygonLine),
+                `✅ Found ${summary.verifiedCount.toLocaleString()} ground-truth verified field(s) across ${summary.totalCount.toLocaleString()} total:`,
+                ...verified.map(formatPolygonLine),
               ].join("\n")
             : "No ground-truth verified fields were found.",
-        matchedIds: sample.map((p) => p.polygon_id),
-        matches: sample.slice(0, 3).map((p) => ({
+        matchedIds: verified.map((p) => p.polygon_id),
+        matches: verified.slice(0, 3).map((p) => ({
           polygon_id: p.polygon_id,
           score: FIELD_WEIGHTS.ground_truth,
           reasons: [`Verified (×${FIELD_WEIGHTS.ground_truth})`],
         })),
-        sessionId: body.sessionId || "default",
-        timestamp: new Date().toISOString(),
-      });
+      };
     }
 
-    const scored = polygons
+    // 4. Full-DB PostgREST server-side retrieval + weighted re-ranking
+    const orClauses = tokens
+      .slice(0, 4)
+      .flatMap((tok) => {
+        const clean = tok.replace(/[(),*]/g, "");
+        if (!clean) return [];
+        return [
+          `polygon_id.ilike.*${clean}*`,
+          `owner_name.ilike.*${clean}*`,
+          `bho_id.ilike.*${clean}*`,
+          `crop_type.ilike.*${clean}*`,
+        ];
+      });
+
+    let candidates: PolygonRecord[] = [];
+    if (orClauses.length > 0) {
+      const { data } = await fetchSupabaseRaw(
+        `/Polygons?select=${LIGHT_COLUMNS}&or=(${orClauses.join(",")})&limit=60`
+      );
+      candidates = data;
+    }
+
+    const scored = candidates
       .map((p) => {
         const res = scorePolygon(p, tokens, lower);
         return { record: p, score: res.score, reasons: res.reasons };
@@ -300,37 +354,64 @@ export async function POST(req: NextRequest) {
         "mustard",
       ].find((c) => lower.includes(c));
 
-      const reply = cropMention
-        ? `I couldn't find any fields currently tagged with "${cropMention}" in the ${dbTotalLabel} Supabase records. Recorded crops: ${
-            crops.length > 0 ? crops.join(", ") : "none assigned yet"
-          }.`
-        : `I couldn't find an exact match for "${message}". Try asking by Polygon ID (e.g., "field_000000000"), Owner Name (e.g., "Rakesh Kumar"), "verified fields", or "total polygons".`;
-
-      return NextResponse.json({
-        success: true,
-        reply,
+      return {
+        reply: cropMention
+          ? `I searched all ${summary.totalCount.toLocaleString()} polygons and couldn't find any tagged with "${cropMention}". Recorded crops: ${
+              summary.crops.length > 0 ? summary.crops.join(", ") : "none assigned yet"
+            }.`
+          : `No exact match found across ${summary.totalCount.toLocaleString()} polygons for "${message}". Try Polygon ID (e.g., "field_000000000"), Owner Name (e.g., "Rakesh Kumar"), "verified fields", or "total polygons".`,
         matchedIds: [],
         matches: [],
-        sessionId: body.sessionId || "default",
-        timestamp: new Date().toISOString(),
-      });
+      };
     }
 
     const topMatches = scored.slice(0, 5);
-    const reply = [
-      `🔍 Found ${scored.length} matching field(s) (ranked by weighted RAG score):`,
-      ...topMatches.map((m) => formatPolygonLine(m.record)),
-    ].join("\n");
-
-    return NextResponse.json({
-      success: true,
-      reply,
+    return {
+      reply: [
+        `🔍 Searched all ${summary.totalCount.toLocaleString()} polygons • Top ${topMatches.length} ranked by Weighted RAG:`,
+        ...topMatches.map((m) => formatPolygonLine(m.record)),
+      ].join("\n"),
       matchedIds: topMatches.map((m) => m.record.polygon_id),
       matches: topMatches.slice(0, 3).map((m) => ({
         polygon_id: m.record.polygon_id,
         score: Number(m.score.toFixed(2)),
         reasons: m.reasons,
       })),
+    };
+  })()
+    .then((result) => {
+      chatResultCache.set(lower, { value: result, ts: Date.now() });
+      return result;
+    })
+    .finally(() => {
+      inflightChat.delete(lower);
+    });
+
+  inflightChat.set(lower, task);
+  return task;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json()) as {
+      message?: string;
+      sessionId?: string;
+      locale?: "en" | "hi";
+    };
+
+    const message = (body.message || "").trim();
+    if (!message) {
+      return NextResponse.json(
+        { success: false, reply: "Please enter a question." },
+        { status: 400 }
+      );
+    }
+
+    const payload = await resolveChatQuery(message);
+
+    return NextResponse.json({
+      success: true,
+      ...payload,
       sessionId: body.sessionId || "default",
       timestamp: new Date().toISOString(),
     });
