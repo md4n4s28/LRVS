@@ -17,7 +17,6 @@ import {
   RotateCcw,
   Scale,
   SlidersHorizontal,
-  Sparkles,
   Tag,
   X,
 } from "lucide-react";
@@ -912,15 +911,15 @@ export default function BhoomiMap({
       <div className="absolute top-4 right-4 z-10 flex flex-col items-end gap-2">
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           {/* Basemap Switcher */}
-          <div className="flex items-center gap-0.5 rounded-xl border border-gray-200 bg-white/95 p-1 shadow-lg backdrop-blur-md">
-            <Layers className="mx-1.5 h-3.5 w-3.5 text-gray-500" />
+          <div className="flex items-center gap-0.5 rounded-md border border-[#DFD5C7] bg-white/95 p-1 shadow-md">
+            <Layers className="mx-1.5 h-3.5 w-3.5 text-[#8B4513]" />
             <button
               type="button"
               onClick={handleSelectGoogleMaps}
-              className={`cursor-pointer rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+              className={`cursor-pointer rounded px-2 py-1 text-[11px] font-semibold transition-colors ${
                 useGoogleMaps
-                  ? "bg-navy-700 text-white"
-                  : "text-gray-600 hover:bg-gray-100"
+                  ? "bg-[#8B4513] text-white"
+                  : "text-stone-600 hover:bg-[#FAF6F0]"
               }`}
             >
               Google
@@ -930,10 +929,10 @@ export default function BhoomiMap({
                 key={style.id}
                 type="button"
                 onClick={() => handleBasemapChange(style.id)}
-                className={`cursor-pointer rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                className={`cursor-pointer rounded px-2 py-1 text-[11px] font-semibold transition-colors ${
                   basemap === style.id && !useGoogleMaps
-                    ? "bg-navy-700 text-white"
-                    : "text-gray-600 hover:bg-gray-100"
+                    ? "bg-[#8B4513] text-white"
+                    : "text-stone-600 hover:bg-[#FAF6F0]"
                 }`}
               >
                 {style.label}
@@ -942,13 +941,13 @@ export default function BhoomiMap({
           </div>
 
           {/* Compact Color Mode Selector */}
-          <div className="flex items-center gap-1 rounded-xl border border-gray-200 bg-white/95 px-2.5 py-1 shadow-lg backdrop-blur-md">
-            <Palette className="h-3.5 w-3.5 text-gov-green-600" />
+          <div className="flex items-center gap-1 rounded-md border border-[#DFD5C7] bg-white/95 px-2.5 py-1 shadow-md">
+            <Palette className="h-3.5 w-3.5 text-[#8B4513]" />
             <select
               value={colorMode}
               onChange={(e) => onColorModeChange(e.target.value as ColorMode)}
               aria-label="Color polygons by"
-              className="cursor-pointer bg-transparent py-0.5 text-[11px] font-bold text-gray-700 outline-none"
+              className="cursor-pointer bg-transparent py-0.5 text-[11px] font-semibold text-stone-700 outline-none"
             >
               <option value="status">Color: Status</option>
               <option value="confidence">Color: Confidence</option>
@@ -964,11 +963,11 @@ export default function BhoomiMap({
                 setViewMenuOpen((p) => !p);
                 setDemoMenuOpen(false);
               }}
-              className="flex cursor-pointer items-center gap-1 rounded-xl border border-gray-200 bg-white/95 px-2.5 py-2 text-[11px] font-bold text-gray-700 shadow-lg backdrop-blur-md hover:bg-gray-50"
+              className="flex cursor-pointer items-center gap-1 rounded-md border border-[#DFD5C7] bg-white/95 px-2.5 py-2 text-[11px] font-semibold text-stone-700 shadow-md hover:bg-[#FAF6F0]"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-navy-600" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#8B4513]" />
               View
-              <ChevronDown className="h-3 w-3 text-gray-400" />
+              <ChevronDown className="h-3 w-3 text-stone-400" />
             </button>
 
             {viewMenuOpen && (
@@ -1037,7 +1036,7 @@ export default function BhoomiMap({
             )}
           </div>
 
-          {/* Judge Demo Scenarios Dropdown */}
+          {/* Guided Workflow Scenarios Dropdown */}
           <div className="relative">
             <button
               type="button"
@@ -1045,10 +1044,10 @@ export default function BhoomiMap({
                 setDemoMenuOpen((p) => !p);
                 setViewMenuOpen(false);
               }}
-              className="flex cursor-pointer items-center gap-1 rounded-xl border border-amber-300 bg-amber-50/95 px-2.5 py-2 text-[11px] font-bold text-amber-800 shadow-lg backdrop-blur-md hover:bg-amber-100"
+              className="flex cursor-pointer items-center gap-1 rounded-md border border-[#DFD5C7] bg-[#FAF6F0]/95 px-2.5 py-2 text-[11px] font-semibold text-[#723814] shadow-md hover:bg-[#F3EAE0]"
             >
-              <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-              Demo
+              <Compass className="h-3.5 w-3.5 text-[#8B4513]" />
+              Guided View
               <ChevronDown className="h-3 w-3" />
             </button>
 
@@ -1092,7 +1091,7 @@ export default function BhoomiMap({
                 }
               }}
               title="Fetch polygons inside current map screen"
-              className="flex cursor-pointer items-center gap-1 rounded-xl border border-gov-green-300 bg-gov-green-50/95 px-2.5 py-2 text-[11px] font-bold text-gov-green-700 shadow-lg backdrop-blur-md transition-colors hover:bg-gov-green-100 disabled:opacity-50"
+              className="flex cursor-pointer items-center gap-1 rounded-md border border-[#DFD5C7] bg-white/95 px-2.5 py-2 text-[11px] font-semibold text-[#15803D] shadow-md transition-colors hover:bg-[#F0FDF4] disabled:opacity-50"
             >
               <Radar className={`h-3.5 w-3.5 ${scanningViewport ? "animate-spin" : ""}`} />
               {scanningViewport ? "Scanning..." : "Scan Area"}
@@ -1103,9 +1102,9 @@ export default function BhoomiMap({
             <button
               type="button"
               onClick={onOpenGpsModal}
-              className="flex cursor-pointer items-center gap-1 rounded-xl border border-gray-200 bg-white/95 px-2.5 py-2 text-[11px] font-bold text-navy-700 shadow-lg backdrop-blur-md transition-colors hover:bg-navy-50"
+              className="flex cursor-pointer items-center gap-1 rounded-md border border-[#DFD5C7] bg-white/95 px-2.5 py-2 text-[11px] font-semibold text-[#0E3150] shadow-md transition-colors hover:bg-[#FAF6F0]"
             >
-              <Crosshair className="h-3.5 w-3.5 text-gov-green-600" />
+              <Crosshair className="h-3.5 w-3.5 text-[#8B4513]" />
               GPS
             </button>
           )}
@@ -1117,10 +1116,10 @@ export default function BhoomiMap({
               setDisputeMode(next);
               if (!next) setDisputeSelection([]);
             }}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-bold shadow-lg transition-colors ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-[11px] font-semibold shadow-md transition-colors ${
               disputeMode
-                ? "bg-red-600 text-white hover:bg-red-700"
-                : "border border-gray-200 bg-white/95 text-gray-700 backdrop-blur-md hover:bg-gray-50"
+                ? "bg-red-700 text-white hover:bg-red-800"
+                : "border border-[#DFD5C7] bg-white/95 text-stone-700 hover:bg-[#FAF6F0]"
             }`}
           >
             <Scale className="h-3.5 w-3.5" />
@@ -1186,7 +1185,7 @@ export default function BhoomiMap({
 
       {/* Live Hover HUD Pill */}
       {hoverInfo && (
-        <div className="pointer-events-none absolute bottom-12 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 bg-navy-900/90 px-4 py-1.5 text-xs text-white shadow-xl backdrop-blur-md">
+        <div className="pointer-events-none absolute bottom-12 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#183F63] bg-[#0E3150]/95 px-4 py-1.5 text-xs text-white shadow-lg">
           <span className="font-mono font-bold text-gov-green-400">
             {hoverInfo.polygon_id}
           </span>

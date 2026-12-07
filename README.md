@@ -60,3 +60,8 @@ Designed to sustain high citizen concurrency with sub-10ms Edge cache hits and r
 1. Push the repository to GitHub and import it in [Vercel](https://vercel.com/new).
 2. Add the environment variables from `.env.example` in Vercel **Project Settings → Environment Variables**.
 3. Deploy — `vercel.json` automatically configures `bom1` regional routing, CDN cache headers, and security headers.
+
+## Documentation
+
+- [Architecture, Features, Load Balancing & Scalability](docs/ARCHITECTURE_AND_SCALABILITY.md) — Detailed feature walkthrough, request lifecycle, multi-tier caching, circuit-breaker failover, live stress-test results, and 30,000+ user capacity math.
+- [Operations Runbook, Stress Testing & FAQ](docs/OPERATIONS_AND_RUNBOOK.md) — Local setup, PowerShell/npm commands, stress-testing commands, Supabase indexing, Vercel deployment checklist, and FAQs.

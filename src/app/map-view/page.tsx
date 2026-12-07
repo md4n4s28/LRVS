@@ -134,7 +134,7 @@ function MapViewContent() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-68px)] overflow-hidden">
+    <div id="main-content" className="flex h-[calc(100vh-100px)] overflow-hidden bg-[#FAF7F2]">
       {sidebarOpen && (
         <div className="hidden md:flex w-80 lg:w-88 shrink-0">
           <PolygonSidebar
@@ -156,12 +156,12 @@ function MapViewContent() {
           onClick={() => setSidebarOpen((prev) => !prev)}
           title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
           aria-label="Toggle polygon sidebar"
-          className="hidden md:flex absolute top-4 left-4 z-10 cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white/95 px-3 py-2 text-xs font-bold text-gray-700 shadow-lg backdrop-blur-md transition-colors hover:bg-gray-50"
+          className="hidden md:flex absolute top-4 left-4 z-10 cursor-pointer items-center gap-1.5 rounded-md border border-[#DFD5C7] bg-white/95 px-3 py-2 text-xs font-semibold text-[#1A1A1A] shadow-md transition-colors hover:bg-[#FAF6F0]"
         >
           {sidebarOpen ? (
-            <PanelLeftClose className="h-4 w-4 text-navy-600" />
+            <PanelLeftClose className="h-4 w-4 text-[#8B4513]" />
           ) : (
-            <PanelLeftOpen className="h-4 w-4 text-navy-600" />
+            <PanelLeftOpen className="h-4 w-4 text-[#8B4513]" />
           )}
           <span className="tabular-nums">
             {polygons.length}
@@ -204,7 +204,7 @@ function MapViewContent() {
         )}
 
         {/* Dynamic Bottom-Left Map Legend */}
-        <div className="absolute bottom-11 left-4 z-10 rounded-2xl border border-gray-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-md">
+        <div className="absolute bottom-11 left-4 z-10 rounded-md border border-[#DFD5C7] bg-white/95 p-3.5 shadow-md">
           <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-600">
             {t("legendTitle")} ({colorMode})
           </h3>
@@ -310,10 +310,10 @@ export default function MapViewPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-[calc(100vh-68px)] items-center justify-center">
+        <div className="flex h-[calc(100vh-100px)] items-center justify-center bg-[#FAF7F2]">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-navy-200 border-t-navy-600" />
-            <p className="text-sm font-medium text-gray-600">Loading Map...</p>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#DFD5C7] border-t-[#8B4513]" />
+            <p className="text-sm font-medium text-stone-600">Loading Map...</p>
           </div>
         </div>
       }

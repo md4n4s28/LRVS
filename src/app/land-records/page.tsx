@@ -6,8 +6,10 @@ import {
   ArrowDownUp,
   Check,
   CheckCircle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Copy,
   Database,
   Download,
@@ -103,8 +105,8 @@ function RecordDetailModal({
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="custom-scrollbar relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-navy-900 px-6 py-4 text-white">
+      <div className="custom-scrollbar relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg border border-[#E5DDD3] bg-white shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#183F63] bg-[#0E3150] px-6 py-4 text-white">
           <div className="flex items-center gap-3 min-w-0">
             <ParcelMiniShape
               wkt={record.geometry_wkt}
@@ -284,11 +286,11 @@ function RecordDetailModal({
           )}
         </div>
 
-        <div className="flex items-center gap-2.5 border-t border-gray-200 px-6 py-4">
+        <div className="flex items-center gap-2.5 border-t border-[#E5DDD3] bg-[#FAF7F2] px-6 py-4">
           <button
             type="button"
             onClick={() => onViewMap(record.polygon_id)}
-            className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-navy-700 px-3 py-3 text-xs font-semibold text-white transition-colors hover:bg-navy-800"
+            className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#8B4513] px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#723814]"
           >
             <MapPin className="h-4 w-4" />
             {t("viewOnMap")}
@@ -296,7 +298,7 @@ function RecordDetailModal({
           <button
             type="button"
             onClick={() => onOpenPassbook(record)}
-            className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gov-green-600 px-3 py-3 text-xs font-semibold text-white transition-colors hover:bg-gov-green-700"
+            className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#0E3150] px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#16426B]"
           >
             <FileBadge2 className="h-4 w-4" />
             {t("passbookBtn")}
@@ -304,7 +306,7 @@ function RecordDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-gray-300 px-4 py-3 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+            className="cursor-pointer rounded-md border border-[#D6CEC2] bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50"
           >
             {t("close")}
           </button>
@@ -497,84 +499,76 @@ function LandRecordsContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Upgraded Dark Navy Registry Banner */}
-      <div className="relative overflow-hidden bg-navy-900 text-white">
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div id="main-content" className="min-h-screen bg-[#FAF7F2] text-stone-900">
+      {/* Warm Cream Institutional Registry Header matching Home Portal */}
+      <div className="border-b border-[#E5DDD3] bg-[#FBF7F2]">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-gov-green-500/30 bg-gov-green-500/10 px-3 py-1 text-[11px] font-semibold text-gov-green-400">
-                <Database className="h-3.5 w-3.5" />
-                Digital Khatauni Registry • Live Supabase PostGIS
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#DFD5C7] bg-white px-3 py-1 text-[11px] font-semibold text-[#723814]">
+                <Database className="h-3.5 w-3.5 text-[#8B4513]" strokeWidth={1.75} />
+                {t("khatauniBadge")}
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-[#1A1A1A] sm:text-3xl">
                 {t("recordsTitle")}
               </h1>
-              <p className="mt-1 text-sm text-navy-200">{t("recordsSubtitle")}</p>
+              <p className="mt-1 text-sm text-[#723814]">{t("recordsSubtitle")}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => fetchPage(page)}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                className="flex cursor-pointer items-center gap-1.5 rounded-md border border-[#D6CEC2] bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-[#FAF6F0]"
               >
-                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+                <RefreshCw className={`h-4 w-4 text-[#8B4513] ${loading ? "animate-spin" : ""}`} />
                 {t("refresh")}
               </button>
               <button
                 type="button"
                 onClick={handleExportCsv}
                 disabled={records.length === 0}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 disabled:opacity-50"
+                className="flex cursor-pointer items-center gap-1.5 rounded-md border border-[#D6CEC2] bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-[#FAF6F0] disabled:opacity-50"
               >
-                <Download className="h-4 w-4" />
+                <Download className="h-4 w-4 text-[#8B4513]" />
                 {t("exportCsv")}
               </button>
               <button
                 type="button"
                 onClick={handleExportGeoJson}
                 disabled={records.length === 0}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-gov-green-600 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-gov-green-500 disabled:opacity-50"
+                className="flex cursor-pointer items-center gap-1.5 rounded-md bg-[#8B4513] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#723814] disabled:opacity-50"
               >
                 <FileJson className="h-4 w-4" />
-                GeoJSON
+                {t("exportGeoJson")}
               </button>
             </div>
           </div>
 
-          {/* Summary Telemetry Pills */}
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <p className="text-[11px] text-navy-300">Matching Records</p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
+          {/* Warm Bordered Summary Metrics */}
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-md border border-[#E5DDD3] bg-white px-4 py-3">
+              <p className="text-[11px] font-medium text-stone-500">{t("metricMatching")}</p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-[#1A1A1A]">
                 {(totalCount ?? records.length).toLocaleString()}
               </p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <p className="text-[11px] text-navy-300">Verified on Page</p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-gov-green-400">
+            <div className="rounded-md border border-[#E5DDD3] bg-white px-4 py-3">
+              <p className="text-[11px] font-medium text-stone-500">{t("metricVerifiedPage")}</p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-[#15803D]">
                 {pageMetrics.verified} / {records.length}
               </p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <p className="text-[11px] text-navy-300">Page Area (ha / Bigha)</p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
+            <div className="rounded-md border border-[#E5DDD3] bg-white px-4 py-3">
+              <p className="text-[11px] font-medium text-stone-500">{t("metricPageArea")}</p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-[#1A1A1A]">
                 {pageMetrics.areaHa.toFixed(1)} ha
               </p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <p className="text-[11px] text-navy-300">Mean Confidence</p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-lg font-bold tabular-nums text-gov-gold-400">
-                <Gauge className="h-4 w-4" />
+            <div className="rounded-md border border-[#E5DDD3] bg-white px-4 py-3">
+              <p className="text-[11px] font-medium text-stone-500">{t("metricMeanConf")}</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-lg font-bold tabular-nums text-[#8B4513]">
+                <Gauge className="h-4 w-4" strokeWidth={1.75} />
                 {pageMetrics.avgConf.toFixed(1)}%
               </p>
             </div>
@@ -599,7 +593,7 @@ function LandRecordsContent() {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex items-center">
-              <ArrowDownUp className="pointer-events-none absolute ml-2.5 h-3.5 w-3.5 text-gray-400" />
+              <ArrowDownUp className="pointer-events-none absolute ml-2.5 h-3.5 w-3.5 text-[#8B4513]" />
               <select
                 value={orderBy}
                 onChange={(e) => {
@@ -609,23 +603,23 @@ function LandRecordsContent() {
                   );
                 }}
                 aria-label="Sort records"
-                className="rounded-xl border border-gray-200 bg-white py-2.5 pl-8 pr-3 text-xs sm:text-sm font-medium text-gray-700 outline-none focus:border-navy-500"
+                className="rounded-md border border-[#D6CEC2] bg-white py-2.5 pl-8 pr-3 text-xs sm:text-sm font-medium text-stone-700 outline-none focus:border-[#8B4513]"
               >
-                <option value="polygon_id.asc">Sort: Polygon ID</option>
-                <option value="confidence_mean.desc">Confidence: High → Low</option>
-                <option value="confidence_mean.asc">Confidence: Low → High</option>
+                <option value="polygon_id.asc">{t("sortPolyId")}</option>
+                <option value="confidence_mean.desc">{t("sortConfDesc")}</option>
+                <option value="confidence_mean.asc">{t("sortConfAsc")}</option>
               </select>
             </div>
 
-            <div className="flex rounded-xl border border-gray-200 bg-white p-0.5 shadow-xs">
+            <div className="flex rounded-md border border-[#D6CEC2] bg-white p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode("table")}
                 aria-label="Table view"
-                className={`cursor-pointer rounded-lg p-2 transition-colors ${
+                className={`cursor-pointer rounded p-2 transition-colors ${
                   viewMode === "table"
-                    ? "bg-navy-700 text-white"
-                    : "text-gray-500 hover:bg-gray-100"
+                    ? "bg-[#8B4513] text-white"
+                    : "text-stone-500 hover:bg-[#FAF6F0]"
                 }`}
               >
                 <TableProperties className="h-4 w-4" />
@@ -634,10 +628,10 @@ function LandRecordsContent() {
                 type="button"
                 onClick={() => setViewMode("grid")}
                 aria-label="Grid view"
-                className={`cursor-pointer rounded-lg p-2 transition-colors ${
+                className={`cursor-pointer rounded p-2 transition-colors ${
                   viewMode === "grid"
-                    ? "bg-navy-700 text-white"
-                    : "text-gray-500 hover:bg-gray-100"
+                    ? "bg-[#8B4513] text-white"
+                    : "text-stone-500 hover:bg-[#FAF6F0]"
                 }`}
               >
                 <LayoutGrid className="h-4 w-4" />
@@ -646,11 +640,12 @@ function LandRecordsContent() {
           </div>
         </div>
 
-        {/* Interactive Quick Filter Chips */}
+        {/* Clean Icon Filter Chips (zero emojis) */}
         <div className="mt-3.5 flex flex-wrap items-center gap-2">
           {[
             {
-              label: "All Records",
+              label: t("tabAll"),
+              icon: Database,
               active: statusFilter === "all" && minConfidence === 0,
               onClick: () => {
                 setPage(0);
@@ -659,7 +654,8 @@ function LandRecordsContent() {
               },
             },
             {
-              label: "✅ Verified Only",
+              label: t("tabVerified"),
+              icon: CheckCircle2,
               active: statusFilter === "verified",
               onClick: () => {
                 setPage(0);
@@ -667,7 +663,8 @@ function LandRecordsContent() {
               },
             },
             {
-              label: "⏳ Pending Review",
+              label: t("chipPending"),
+              icon: Clock,
               active: statusFilter === "pending",
               onClick: () => {
                 setPage(0);
@@ -675,27 +672,32 @@ function LandRecordsContent() {
               },
             },
             {
-              label: "🎯 High Confidence ≥ 55%",
+              label: t("chipHighConf"),
+              icon: Gauge,
               active: minConfidence === 55,
               onClick: () => {
                 setPage(0);
                 setMinConfidence((prev) => (prev === 55 ? 0 : 55));
               },
             },
-          ].map((chip) => (
-            <button
-              key={chip.label}
-              type="button"
-              onClick={chip.onClick}
-              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                chip.active
-                  ? "border-navy-700 bg-navy-700 text-white shadow-xs"
-                  : "border-gray-200 bg-white text-gray-700 hover:border-navy-300 hover:bg-navy-50"
-              }`}
-            >
-              {chip.label}
-            </button>
-          ))}
+          ].map((chip) => {
+            const ChipIcon = chip.icon;
+            return (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={chip.onClick}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  chip.active
+                    ? "border-[#8B4513] bg-[#8B4513] text-white"
+                    : "border-[#DFD5C7] bg-white text-stone-700 hover:border-[#8B4513] hover:bg-[#FAF6F0]"
+                }`}
+              >
+                <ChipIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                {chip.label}
+              </button>
+            );
+          })}
 
           {hasActiveFilters && (
             <button
@@ -704,7 +706,7 @@ function LandRecordsContent() {
               className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
             >
               <RotateCcw className="h-3 w-3" />
-              Reset
+              {t("resetBtn")}
             </button>
           )}
         </div>
@@ -727,10 +729,10 @@ function LandRecordsContent() {
               <span className="font-semibold text-gray-900">
                 {(totalCount ?? records.length).toLocaleString()}
               </span>{" "}
-              matching {t("recordPlural")}
+              {t("matchingWord")} {t("recordPlural")}
             </p>
             <p className="text-xs text-gray-400">
-              Page {page + 1} of {totalPages}
+              {t("pageWord")} {page + 1} {t("ofWord")} {totalPages}
             </p>
           </div>
         )}
@@ -779,9 +781,9 @@ function LandRecordsContent() {
                 return (
                   <div
                     key={rec.polygon_id}
-                    className={`flex flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 border-t-4 ${
-                      rec.ground_truth ? "border-t-gov-gold-500" : "border-t-navy-600"
-                    } bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md`}
+                    className={`flex flex-col justify-between overflow-hidden rounded-md border border-[#E5DDD3] border-t-4 ${
+                      rec.ground_truth ? "border-t-[#15803D]" : "border-t-[#8B4513]"
+                    } bg-white p-5 shadow-xs transition-colors hover:border-[#8B4513]`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -813,50 +815,50 @@ function LandRecordsContent() {
                       </div>
 
                       <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-                        <div className="rounded-xl bg-gray-50 p-2.5">
-                          <span className="text-gray-400">Owner</span>
-                          <p className="mt-0.5 truncate font-semibold text-gray-800">
+                        <div className="rounded border border-[#EFE8DF] bg-[#FAF7F2] p-2.5">
+                          <span className="text-stone-500">{t("colOwner")}</span>
+                          <p className="mt-0.5 truncate font-semibold text-stone-800">
                             {rec.owner_name || t("unassigned")}
                           </p>
                         </div>
-                        <div className="rounded-xl bg-gray-50 p-2.5">
-                          <span className="text-gray-400">Area</span>
-                          <p className="mt-0.5 font-semibold tabular-nums text-gray-800">
+                        <div className="rounded border border-[#EFE8DF] bg-[#FAF7F2] p-2.5">
+                          <span className="text-stone-500">{t("colArea")}</span>
+                          <p className="mt-0.5 font-semibold tabular-nums text-stone-800">
                             {areaHa > 0 ? `${areaHa.toFixed(2)} ha` : "N/A"}
                             {bigha ? ` (${bigha} b)` : ""}
                           </p>
                         </div>
-                        <div className="rounded-xl bg-gray-50 p-2.5">
-                          <span className="text-gray-400">Crop</span>
-                          <p className="mt-0.5 font-semibold capitalize text-gray-800">
-                            {rec.crop_type || "Unassigned"}
+                        <div className="rounded border border-[#EFE8DF] bg-[#FAF7F2] p-2.5">
+                          <span className="text-stone-500">{t("colCrop")}</span>
+                          <p className="mt-0.5 font-semibold capitalize text-stone-800">
+                            {rec.crop_type || t("unassignedCrop")}
                           </p>
                         </div>
-                        <div className="rounded-xl bg-gray-50 p-2.5">
-                          <span className="text-gray-400">Confidence</span>
-                          <p className="mt-0.5 font-semibold tabular-nums text-gray-800">
+                        <div className="rounded border border-[#EFE8DF] bg-[#FAF7F2] p-2.5">
+                          <span className="text-stone-500">{t("colConfidence")}</span>
+                          <p className="mt-0.5 font-semibold tabular-nums text-stone-800">
                             {confPct !== null ? `${confPct}%` : "—"}
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-1.5 border-t border-gray-100 pt-3">
+                    <div className="mt-4 flex items-center gap-1.5 border-t border-[#EFE8DF] pt-3">
                       <button
                         type="button"
                         onClick={() => setSelectedRecord(rec)}
-                        className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white px-2.5 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                        className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded border border-[#D6CEC2] bg-white px-2.5 py-2 text-xs font-semibold text-stone-700 hover:bg-[#FAF6F0]"
                       >
                         <Eye className="h-3.5 w-3.5" />
-                        Details
+                        {t("detailsBtn")}
                       </button>
                       <button
                         type="button"
                         onClick={() => setPassbookRecord(rec)}
-                        className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border border-gov-green-200 bg-gov-green-50 px-2.5 py-2 text-xs font-semibold text-gov-green-700 hover:bg-gov-green-100"
+                        className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded border border-[#D6CEC2] bg-[#FAF6F0] px-2.5 py-2 text-xs font-semibold text-[#723814] hover:bg-[#F3EAE0]"
                       >
                         <FileBadge2 className="h-3.5 w-3.5" />
-                        Passbook
+                        {t("passbookShort")}
                       </button>
                       <button
                         type="button"
@@ -865,10 +867,10 @@ function LandRecordsContent() {
                             `/map-view?parcel=${encodeURIComponent(rec.polygon_id)}`
                           )
                         }
-                        className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl bg-navy-700 px-2.5 py-2 text-xs font-semibold text-white hover:bg-navy-800"
+                        className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded bg-[#8B4513] px-2.5 py-2 text-xs font-semibold text-white hover:bg-[#723814]"
                       >
                         <MapPin className="h-3.5 w-3.5" />
-                        Map
+                        {t("mapShort")}
                       </button>
                     </div>
                   </div>
@@ -876,11 +878,11 @@ function LandRecordsContent() {
               })}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-md border border-[#E5DDD3] bg-white shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-gray-200 bg-gray-50">
+                    <tr className="border-b border-[#E5DDD3] bg-[#FAF7F2]">
                       <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                         {t("colPolygonId")}
                       </th>
@@ -1049,26 +1051,26 @@ function LandRecordsContent() {
 
           {/* Pagination Controls */}
           {!loading && totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
+            <div className="mt-4 flex items-center justify-between rounded-md border border-[#E5DDD3] bg-white px-4 py-3 shadow-xs">
               <button
                 type="button"
                 disabled={page === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="flex cursor-pointer items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex cursor-pointer items-center gap-1 rounded border border-[#D6CEC2] px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-[#FAF6F0] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
-                Previous
+                {t("prevBtn")}
               </button>
-              <span className="text-xs font-semibold text-gray-600">
-                Page {page + 1} of {totalPages}
+              <span className="text-xs font-semibold text-stone-600">
+                {t("pageWord")} {page + 1} {t("ofWord")} {totalPages}
               </span>
               <button
                 type="button"
                 disabled={page + 1 >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="flex cursor-pointer items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex cursor-pointer items-center gap-1 rounded border border-[#D6CEC2] px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-[#FAF6F0] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Next
+                {t("nextBtn")}
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
-import { Activity, Landmark, RefreshCw, Server, ShieldCheck, X } from "lucide-react";
+import Link from "next/link";
+import { Activity, Mail, Phone, RefreshCw, Server, ShieldCheck, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 
 interface HealthNode {
@@ -79,39 +80,75 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="border-t border-navy-800 bg-navy-900 text-navy-200 print:hidden">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+      <footer className="border-t border-[#E5DDD3] bg-[#0E3150] text-slate-200 print:hidden">
+        <div className="grid h-[3px] grid-cols-3">
+          <div className="bg-[#D97706]" />
+          <div className="bg-white/90" />
+          <div className="bg-[#15803D]" />
+        </div>
+        <div className="mx-auto max-w-7xl px-4 py-11 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-                  <Landmark className="h-4 w-4 text-gov-green-400" />
-                </div>
-                <span className="text-sm font-bold text-white">
-                  भूमि अभिलेख सत्यापन प्रणाली
-                </span>
-              </div>
-              <p className="text-xs leading-relaxed text-navy-300">
+              <p className="text-sm font-bold text-white">
+                भूमि अभिलेख सत्यापन प्रणाली
+              </p>
+              <p className="mt-0.5 text-xs font-medium text-amber-300">
+                Land Record Verification System
+              </p>
+              <p className="mt-3 text-xs leading-relaxed text-slate-300">
                 {t("footerTagline")}
               </p>
             </div>
 
             <div>
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-navy-400">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                {t("footerNavTitle")}
+              </h3>
+              <ul className="space-y-2 text-xs">
+                <li>
+                  <Link href="/" className="text-slate-300 hover:text-white no-underline">
+                    {t("footerHomePortal")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/land-records" className="text-slate-300 hover:text-white no-underline">
+                    {t("footerRecordsDir")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/map-view" className="text-slate-300 hover:text-white no-underline">
+                    {t("footerSatMap")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/map-view?dispute=true" className="text-slate-300 hover:text-white no-underline">
+                    {t("footerOverlap")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/map-view?gps=true" className="text-slate-300 hover:text-white no-underline">
+                    {t("footerGpsMatcher")}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-amber-300">
                 {t("footerQuickLinks")}
               </h3>
-              <ul className="space-y-2 text-sm">
+              <ul className="space-y-2 text-xs">
                 {[
-                  { key: "about", label: "About the Portal" },
-                  { key: "guide", label: "User Guide" },
-                  { key: "accessibility", label: "Accessibility Statement" },
-                  { key: "terms", label: "Terms of Service" },
+                  { key: "about", label: t("linkAbout") },
+                  { key: "guide", label: t("linkGuide") },
+                  { key: "accessibility", label: t("linkAccessibility") },
+                  { key: "terms", label: t("linkTerms") },
                 ].map((item) => (
                   <li key={item.key}>
                     <button
                       type="button"
                       onClick={() => setModalKey(item.key)}
-                      className="text-left text-navy-300 hover:text-white transition-colors cursor-pointer"
+                      className="text-left text-slate-300 hover:text-white transition-colors cursor-pointer"
                     >
                       {item.label}
                     </button>
@@ -121,33 +158,36 @@ export default function Footer() {
             </div>
 
             <div>
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-navy-400">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-amber-300">
                 {t("footerContact")}
               </h3>
-              <ul className="space-y-2 text-sm text-navy-300">
-                <li>Helpline: 1800-XXX-XXXX (Toll Free)</li>
-                <li>Email: support@landrecords.gov.in</li>
-                <li>Working Hours: Mon–Sat, 9:00 AM — 6:00 PM</li>
+              <ul className="space-y-2 text-xs text-slate-300">
+                <li className="flex items-center gap-2">
+                  <Phone className="h-3.5 w-3.5 text-amber-300" />
+                  <span>{t("helplineLabel")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Mail className="h-3.5 w-3.5 text-amber-300" />
+                  <span>support@landrecords.gov.in</span>
+                </li>
+                <li>{t("hoursLabel")}</li>
               </ul>
-              <button
-                type="button"
-                onClick={openTelemetryModal}
-                className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 transition-colors cursor-pointer"
-              >
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                System Online • Scale Telemetry
-              </button>
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={openTelemetryModal}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20"
+                >
+                  <Activity className="h-3.5 w-3.5 text-amber-300" />
+                  {t("telemetryBtn")}
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="mt-8 border-t border-white/10 pt-6 text-center">
-            <p className="text-xs text-navy-400">
-              © 2026 Government of India — Department of Land Resources. All rights
-              reserved. | Built under Smart India Hackathon 2026
-            </p>
-            <p className="mt-1 text-xs text-navy-500">
-              This is a prototype application. Data shown is fetched live from Supabase.
-            </p>
+          <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/15 pt-6 text-xs text-slate-300 sm:flex-row">
+            <p>{t("copyrightLine")}</p>
+            <p className="text-slate-400">{t("gigwBadgeLine")}</p>
           </div>
         </div>
       </footer>
@@ -176,7 +216,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={() => setModalKey(null)}
-              className="mt-5 w-full rounded-xl bg-navy-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-800 cursor-pointer"
+              className="mt-5 w-full rounded-md bg-[#8B4513] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#723814] cursor-pointer"
             >
               {t("close")}
             </button>
@@ -336,7 +376,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={() => setTelemetryOpen(false)}
-              className="mt-5 w-full rounded-xl bg-navy-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-800 cursor-pointer"
+              className="mt-5 w-full rounded-md bg-[#8B4513] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#723814] cursor-pointer"
             >
               {t("close")}
             </button>

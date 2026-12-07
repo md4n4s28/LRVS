@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Compass, Crosshair, MapPin, Navigation, Sparkles, X } from "lucide-react";
+import { Compass, Crosshair, MapPin, Navigation, X } from "lucide-react";
 import { detectAndAssignPolygon } from "@/lib/supabase";
 import type { DetectPolygonResult } from "@/types/polygon";
 
@@ -64,14 +64,14 @@ export default function GpsDetectModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-gray-100 bg-navy-900 px-5 py-4 text-white">
+      <div className="w-full max-w-md overflow-hidden rounded-lg border border-[#E5DDD3] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#183F63] bg-[#0E3150] px-5 py-4 text-white">
           <div className="flex items-center gap-2.5">
-            <Crosshair className="h-5 w-5 text-gov-green-400" />
+            <Crosshair className="h-5 w-5 text-amber-300" />
             <div>
               <h2 className="text-sm font-bold">GPS Field Polygon Matcher</h2>
-              <p className="text-[11px] text-navy-300">
-                Supabase RPC: detect_and_assign_polygon
+              <p className="text-[11px] text-slate-300">
+                Spatial coordinate &amp; bearing parcel lookup
               </p>
             </div>
           </div>
@@ -79,16 +79,16 @@ export default function GpsDetectModal({
             type="button"
             onClick={onClose}
             aria-label="Close GPS matcher"
-            className="cursor-pointer rounded-lg p-1.5 text-navy-300 hover:bg-white/10 hover:text-white"
+            className="cursor-pointer rounded p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleDetect} className="space-y-4 p-5">
+        <form onSubmit={handleDetect} className="space-y-4 bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Capture Telemetry
+            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              Field Coordinates
             </span>
             <div className="flex items-center gap-1.5">
               <button
@@ -99,17 +99,17 @@ export default function GpsDetectModal({
                   setCompassDeg("45");
                   setCropType("wheat");
                 }}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-100"
+                className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#DFD5C7] bg-[#FAF6F0] px-2.5 py-1 text-[11px] font-semibold text-[#723814] hover:bg-[#F3EAE0]"
               >
-                <Sparkles className="h-3 w-3" />
+                <MapPin className="h-3 w-3 text-[#8B4513]" />
                 Sample Field
               </button>
               <button
                 type="button"
                 onClick={handleUseBrowserGps}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-navy-50 px-2.5 py-1 text-[11px] font-semibold text-navy-700 hover:bg-navy-100"
+                className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#DFD5C7] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0E3150] hover:bg-slate-50"
               >
-                <Navigation className="h-3 w-3" />
+                <Navigation className="h-3 w-3 text-[#8B4513]" />
                 My GPS
               </button>
             </div>
@@ -193,7 +193,7 @@ export default function GpsDetectModal({
           <button
             type="submit"
             disabled={loading}
-            className="w-full cursor-pointer rounded-xl bg-navy-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800 disabled:opacity-50"
+            className="w-full cursor-pointer rounded-md bg-[#8B4513] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#723814] disabled:opacity-50"
           >
             {loading ? "Detecting Best Matching Polygon..." : "Detect & Assign Polygon"}
           </button>

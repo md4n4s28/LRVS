@@ -79,13 +79,13 @@ export default function PolygonSidebar({
   const loadedPctWidth = Math.min(100, Math.max(rawPct > 0 ? 2 : 0, rawPct));
 
   return (
-    <aside className="flex h-full w-full flex-col border-r border-gray-200 bg-white">
-      <div className="border-b border-gray-200 px-4 py-4">
+    <aside className="flex h-full w-full flex-col border-r border-[#E5DDD3] bg-white">
+      <div className="border-b border-[#E5DDD3] bg-[#FAF6F0] px-4 py-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-gray-900">
+          <h2 className="text-sm font-bold text-[#1A1A1A]">
             {t("mapSidebarTitle")}
           </h2>
-          <span className="rounded-full bg-navy-50 px-2 py-0.5 text-[10px] font-bold text-navy-700 tabular-nums">
+          <span className="rounded border border-[#DFD5C7] bg-white px-2 py-0.5 text-[10px] font-bold text-[#8B4513] tabular-nums">
             {polygons.length} / {effectiveTotal.toLocaleString()}
           </span>
         </div>
@@ -106,9 +106,9 @@ export default function PolygonSidebar({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search ID, Bhoomi ID, owner..."
+            placeholder={t("sidebarSearchPlaceholder")}
             aria-label="Search polygons"
-            className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-navy-500 focus:bg-white"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-[#8B4513] focus:bg-white"
           />
         </div>
 
@@ -141,9 +141,9 @@ export default function PolygonSidebar({
               aria-label="Filter by ground truth"
               className="w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-2.5 pr-6 text-[11px] text-gray-700 outline-none focus:border-navy-500"
             >
-              <option value="all">Status: All</option>
-              <option value="verified">✅ Verified</option>
-              <option value="unverified">⏳ Pending</option>
+              <option value="all">{t("statusAllOpt")}</option>
+              <option value="verified">{t("verified")}</option>
+              <option value="unverified">{t("pending")}</option>
             </select>
             <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
           </div>
@@ -155,11 +155,11 @@ export default function PolygonSidebar({
                 setSortBy(e.target.value as "id" | "confDesc" | "areaDesc")
               }
               aria-label="Sort polygons"
-              className="w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-2.5 pr-6 text-[11px] text-gray-700 outline-none focus:border-navy-500"
+              className="w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-2.5 pr-6 text-[11px] text-gray-700 outline-none focus:border-[#8B4513]"
             >
-              <option value="id">Sort: ID</option>
-              <option value="confDesc">Conf ↓</option>
-              <option value="areaDesc">Area ↓</option>
+              <option value="id">{t("sortIdOpt")}</option>
+              <option value="confDesc">{t("sortConfOpt")}</option>
+              <option value="areaDesc">{t("sortAreaOpt")}</option>
             </select>
             <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
           </div>
@@ -183,10 +183,10 @@ export default function PolygonSidebar({
               type="button"
               onClick={() => onPolygonSelect(poly.polygon_id)}
               aria-pressed={selected}
-              className={`w-full cursor-pointer border-b border-gray-100 border-l-4 px-4 py-3 text-left transition-colors ${
+              className={`w-full cursor-pointer border-b border-[#EFE8DF] border-l-4 px-4 py-3 text-left transition-colors ${
                 selected
-                  ? "border-l-navy-600 bg-navy-50/90"
-                  : "border-l-transparent hover:bg-gray-50"
+                  ? "border-l-[#8B4513] bg-[#FBF5EE]"
+                  : "border-l-transparent hover:bg-[#FAF7F2]"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -246,27 +246,27 @@ export default function PolygonSidebar({
 
         {filtered.length === 0 && (
           <div className="px-4 py-10 text-center text-sm text-gray-500">
-            No polygons match your search.
+            {t("noMatchSidebar")}
           </div>
         )}
 
         {hasMore && (
-          <div className="grid grid-cols-2 gap-2 p-3 border-t border-gray-100 bg-gray-50/70">
+          <div className="grid grid-cols-2 gap-2 p-3 border-t border-[#E5DDD3] bg-[#FAF6F0]">
             <button
               type="button"
               onClick={() => onLoadMore(60)}
               disabled={loadingMore}
-              className="cursor-pointer rounded-xl border border-navy-200 bg-white px-3 py-2 text-xs font-semibold text-navy-700 transition-colors hover:bg-navy-50 disabled:opacity-50"
+              className="cursor-pointer rounded border border-[#D6CEC2] bg-white px-3 py-2 text-xs font-semibold text-[#723814] transition-colors hover:bg-[#F3EAE0] disabled:opacity-50"
             >
-              {loadingMore ? t("loading") : "+60 More"}
+              {loadingMore ? t("loading") : t("loadMore60")}
             </button>
             <button
               type="button"
               onClick={() => onLoadMore(240)}
               disabled={loadingMore}
-              className="cursor-pointer rounded-xl bg-navy-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-800 disabled:opacity-50"
+              className="cursor-pointer rounded bg-[#8B4513] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#723814] disabled:opacity-50"
             >
-              {loadingMore ? t("loading") : "+240 Batch"}
+              {loadingMore ? t("loading") : t("loadMore240")}
             </button>
           </div>
         )}

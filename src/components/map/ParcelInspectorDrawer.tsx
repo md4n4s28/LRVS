@@ -368,20 +368,20 @@ export default function ParcelInspectorDrawer({
         </div>
 
         {/* Footer Actions */}
-        <div className="space-y-2 border-t border-gray-100 bg-gray-50 p-3">
+        <div className="space-y-2 border-t border-[#E5DDD3] bg-[#FAF6F0] p-3">
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => onRunAiScan(polygon)}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-navy-700 px-3 py-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-navy-800"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#0E3150] px-3 py-2.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#16426B]"
             >
-              <Satellite className="h-3.5 w-3.5 text-gov-green-400" />
+              <Satellite className="h-3.5 w-3.5 text-amber-300" />
               {t("inspectorAiScan")}
             </button>
             <button
               type="button"
               onClick={() => setPassbookOpen(true)}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gov-green-600 px-3 py-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-gov-green-700"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#8B4513] px-3 py-2.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#723814]"
             >
               <FileBadge2 className="h-3.5 w-3.5" />
               {t("passbookBtn")}
@@ -391,17 +391,17 @@ export default function ParcelInspectorDrawer({
             <button
               type="button"
               onClick={() => onStartDisputeWith(polygon)}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[11px] font-semibold text-gray-700 hover:bg-gray-100"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#D6CEC2] bg-white px-3 py-2 text-[11px] font-semibold text-stone-700 hover:bg-[#F3EAE0]"
             >
-              <Scale className="h-3.5 w-3.5 text-red-500" />
+              <Scale className="h-3.5 w-3.5 text-red-600" />
               {t("inspectorCheckOverlap")}
             </button>
             <button
               type="button"
               onClick={handleDownloadParcelJson}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[11px] font-semibold text-gray-700 hover:bg-gray-100"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#D6CEC2] bg-white px-3 py-2 text-[11px] font-semibold text-stone-700 hover:bg-[#F3EAE0]"
             >
-              <Download className="h-3.5 w-3.5 text-navy-600" />
+              <Download className="h-3.5 w-3.5 text-[#8B4513]" />
               Export JSON
             </button>
           </div>

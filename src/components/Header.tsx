@@ -1,94 +1,183 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Globe, Home, Landmark, Map as MapIcon, Menu, X } from "lucide-react";
+import { Globe, Menu, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+
+/**
+ * Geometric land survey & registry emblem matching official portal branding.
+ */
+function PortalEmblem() {
+  return (
+    <svg
+      width="40"
+      height="40"
+      viewBox="0 0 40 40"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <circle cx="20" cy="20" r="18.5" stroke="#8B4513" strokeWidth="1.5" fill="#FBF7F2" />
+      <circle cx="20" cy="20" r="14.5" stroke="#0E3150" strokeWidth="1" strokeDasharray="2 2" />
+      <polygon
+        points="20,9 29,16 26,29 14,29 11,16"
+        stroke="#0E3150"
+        strokeWidth="1.6"
+        fill="#F3EAE0"
+      />
+      <circle cx="20" cy="20" r="2.5" fill="#8B4513" />
+    </svg>
+  );
+}
 
 export default function Header() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [fontScale, setFontScale] = useState<"sm" | "md" | "lg">("md");
   const { locale, toggleLocale, t } = useLanguage();
 
+  useEffect(() => {
+    const px = fontScale === "sm" ? "14px" : fontScale === "lg" ? "17.5px" : "16px";
+    document.documentElement.style.fontSize = px;
+  }, [fontScale]);
+
   const navItems = [
-    { href: "/", label: t("navHome"), icon: Home },
-    { href: "/land-records", label: t("navRecords"), icon: FileText },
-    { href: "/map-view", label: t("navMap"), icon: MapIcon },
+    { href: "/", label: t("navHome") },
+    { href: "/land-records", label: t("navRecords") },
+    { href: "/map-view", label: t("navMap") },
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-navy-900/95 backdrop-blur-md shadow-lg border-b border-white/10 print:hidden">
-      <div className="h-1 bg-gradient-to-r from-gov-green-500 via-gov-gold-500 to-gov-green-500" />
+    <header className="sticky top-0 z-50 bg-white border-b border-[#E5DDD3] print:hidden">
+      {/* Subtle 3px Indian tricolor accent rule */}
+      <div className="grid h-[3px] grid-cols-3">
+        <div className="bg-[#D97706]" />
+        <div className="bg-white" />
+        <div className="bg-[#15803D]" />
+      </div>
+
+      {/* GIGW Accessibility & Utility Top Strip */}
+      <div className="bg-[#0E3150] text-slate-100">
+        <div className="mx-auto flex min-h-8 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1 text-[11px] sm:px-6 lg:px-8">
+          <span className="font-medium tracking-wide">
+            {t("govDeptBar")}
+          </span>
+
+          <div className="flex items-center gap-3">
+            <a
+              href="#main-content"
+              className="hidden sm:inline text-slate-300 hover:text-white no-underline"
+            >
+              {t("skipToMain")}
+            </a>
+            <span className="hidden sm:inline text-slate-500" aria-hidden="true">|</span>
+
+            <div className="flex items-center gap-1" role="group" aria-label="Text size">
+              {(
+                [
+                  { id: "sm", label: "A-", title: "Decrease text size" },
+                  { id: "md", label: "A", title: "Default text size" },
+                  { id: "lg", label: "A+", title: "Increase text size" },
+                ] as const
+              ).map((ctrl) => (
+                <button
+                  key={ctrl.id}
+                  type="button"
+                  onClick={() => setFontScale(ctrl.id)}
+                  title={ctrl.title}
+                  className={`cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                    fontScale === ctrl.id
+                      ? "bg-white text-[#0E3150]"
+                      : "text-slate-200 hover:bg-white/15"
+                  }`}
+                >
+                  {ctrl.label}
+                </button>
+              ))}
+            </div>
+
+            <span className="text-slate-500" aria-hidden="true">|</span>
+
+            <button
+              type="button"
+              onClick={toggleLocale}
+              className="inline-flex items-center gap-1 rounded border border-white/25 bg-white/10 px-2 py-0.5 font-medium text-white hover:bg-white/20 cursor-pointer"
+              aria-label="Toggle language"
+              title={locale === "en" ? "Switch to Hindi" : "Switch to English"}
+            >
+              <Globe className="h-3 w-3" />
+              <span>{t("langToggle")}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Navigation Bar (Apuni Sarkar style underlined active links) */}
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-16 items-center justify-between gap-6">
           <Link
             href="/"
-            className="flex items-center gap-3 text-white no-underline group"
+            className="flex items-center gap-3 text-slate-900 no-underline"
             aria-label="Land Record Verification — Home"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20 transition-all group-hover:bg-white/15 group-hover:ring-gov-green-400/50">
-              <Landmark className="h-5 w-5 text-gov-green-400" />
-            </div>
-            <div className="hidden sm:block">
-              <p className="text-sm font-bold leading-tight tracking-wide text-white">
+            <PortalEmblem />
+            <div>
+              <p className="text-base font-bold leading-tight text-[#1A1A1A]">
                 {t("brandTitle")}
               </p>
-              <p className="text-[11px] font-medium text-navy-300">
+              <p className="text-[11px] font-medium text-[#723814]">
                 {t("brandSubtitle")}
               </p>
             </div>
           </Link>
 
-          <div className="hidden md:flex items-center gap-1.5">
-            {navItems.map(({ href, label, icon: Icon }) => {
+          <div className="hidden md:flex h-full items-stretch gap-7">
+            {navItems.map(({ href, label }) => {
               const active = pathname === href;
               return (
                 <Link
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all no-underline ${
+                  className={`inline-flex items-center border-b-2 text-sm transition-colors no-underline ${
                     active
-                      ? "bg-white/15 text-white shadow-inner ring-1 ring-white/15"
-                      : "text-navy-200 hover:bg-white/10 hover:text-white"
+                      ? "border-[#8B4513] font-semibold text-[#1A1A1A]"
+                      : "border-transparent font-medium text-stone-600 hover:border-[#D6CEC2] hover:text-[#1A1A1A]"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${active ? "text-gov-green-400" : ""}`} />
                   {label}
                 </Link>
               );
             })}
+
+            <div className="flex items-center">
+              <Link
+                href="/map-view?dispute=true"
+                className="rounded-md bg-[#8B4513] px-3.5 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-[#723814]"
+              >
+                {t("disputeVerifyBtn")}
+              </Link>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={toggleLocale}
-              className="flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-navy-100 transition-all hover:bg-white/15 hover:text-white cursor-pointer"
-              aria-label="Toggle language"
-              title={locale === "en" ? "Switch to Hindi" : "Switch to English"}
-            >
-              <Globe className="h-3.5 w-3.5 text-gov-green-400" />
-              <span>{t("langToggle")}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-nav"
-              aria-label="Toggle navigation menu"
-              className="md:hidden flex items-center justify-center rounded-lg p-2 text-navy-200 hover:bg-white/10 hover:text-white cursor-pointer"
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
+            aria-label="Toggle navigation menu"
+            className="md:hidden inline-flex items-center justify-center rounded border border-[#D6CEC2] p-2 text-stone-700 hover:bg-[#FAF6F0] cursor-pointer"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
 
         {mobileOpen && (
-          <div id="mobile-nav" className="md:hidden border-t border-white/10 py-3 space-y-1">
-            {navItems.map(({ href, label, icon: Icon }) => {
+          <div id="mobile-nav" className="md:hidden border-t border-[#E5DDD3] py-3 space-y-1">
+            {navItems.map(({ href, label }) => {
               const active = pathname === href;
               return (
                 <Link
@@ -96,13 +185,12 @@ export default function Header() {
                   href={href}
                   onClick={() => setMobileOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors no-underline ${
+                  className={`block rounded px-3 py-2 text-sm font-medium no-underline ${
                     active
-                      ? "bg-white/15 text-white"
-                      : "text-navy-200 hover:bg-white/10 hover:text-white"
+                      ? "bg-[#8B4513] text-white"
+                      : "text-stone-700 hover:bg-[#FAF6F0]"
                   }`}
                 >
-                  <Icon className="h-4 w-4 text-gov-green-400" />
                   {label}
                 </Link>
               );

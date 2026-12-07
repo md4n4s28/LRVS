@@ -59,11 +59,11 @@ export default function DigitalPassbookModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="custom-scrollbar relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl print:max-h-none print:max-w-none print:rounded-none print:border-0 print:shadow-none">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-4 print:hidden">
+      <div className="custom-scrollbar relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[#E5DDD3] bg-white shadow-2xl print:max-h-none print:max-w-none print:rounded-none print:border-0 print:shadow-none">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E5DDD3] bg-[#FAF7F2] px-6 py-4 print:hidden">
           <div className="flex items-center gap-2">
-            <Landmark className="h-5 w-5 text-navy-700" />
-            <h2 className="text-base font-bold text-gray-900">
+            <Landmark className="h-5 w-5 text-[#8B4513]" />
+            <h2 className="text-base font-bold text-[#1A1A1A]">
               Digital Khatauni / Land Passbook
             </h2>
           </div>
@@ -71,7 +71,7 @@ export default function DigitalPassbookModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-navy-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800"
+              className="flex cursor-pointer items-center gap-1.5 rounded-md bg-[#8B4513] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#723814]"
             >
               <Printer className="h-3.5 w-3.5" />
               Print / Save PDF
@@ -80,7 +80,7 @@ export default function DigitalPassbookModal({
               type="button"
               onClick={onClose}
               aria-label="Close passbook"
-              className="cursor-pointer rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              className="cursor-pointer rounded p-1.5 text-stone-500 hover:bg-stone-200/70 hover:text-stone-800"
             >
               <X className="h-5 w-5" />
             </button>
@@ -89,28 +89,32 @@ export default function DigitalPassbookModal({
 
         {/* Certificate Body */}
         <div className="p-6">
-          <div className="overflow-hidden rounded-2xl border-2 border-navy-800/80 bg-white">
-            <div className="h-1.5 bg-gradient-to-r from-gov-green-600 via-gov-gold-500 to-gov-green-600" />
+          <div className="overflow-hidden rounded-md border-2 border-[#0E3150] bg-white">
+            <div className="grid h-1.5 grid-cols-3">
+              <div className="bg-[#D97706]" />
+              <div className="bg-white" />
+              <div className="bg-[#15803D]" />
+            </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 bg-navy-900 px-6 py-4 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5DDD3] bg-[#0E3150] px-6 py-4 text-white">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-                  <Landmark className="h-6 w-6 text-gov-green-400" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white/10 ring-1 ring-white/20">
+                  <Landmark className="h-6 w-6 text-amber-300" />
                 </div>
                 <div>
                   <p className="text-sm font-bold tracking-wide">
                     भूमि अभिलेख डिजिटल पासबुक
                   </p>
-                  <p className="text-xs text-navy-200">
-                    Digital Land Verification Passbook • Digital India
+                  <p className="text-xs text-slate-200">
+                    Digital Land Verification Passbook • Government of India
                   </p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="font-mono text-xs font-bold text-gov-green-400">
+                <p className="font-mono text-xs font-bold text-amber-300">
                   {polygon.polygon_id}
                 </p>
-                <p className="text-[11px] text-navy-300">
+                <p className="text-[11px] text-slate-300">
                   Issued: {new Date().toLocaleDateString("en-IN")}
                 </p>
               </div>
@@ -135,48 +139,48 @@ export default function DigitalPassbookModal({
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-                    <p className="text-[11px] text-gray-500">Recorded Owner</p>
-                    <p className="mt-0.5 font-bold text-gray-900">
+                  <div className="rounded-md border border-[#E5DDD3] bg-[#FAF7F2] p-3">
+                    <p className="text-[11px] text-stone-500">Recorded Owner</p>
+                    <p className="mt-0.5 font-bold text-[#1A1A1A]">
                       {polygon.owner_name || "Not Assigned"}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-                    <p className="text-[11px] text-gray-500">Crop / Classification</p>
-                    <p className="mt-0.5 font-bold capitalize text-gray-900">
+                  <div className="rounded-md border border-[#E5DDD3] bg-[#FAF7F2] p-3">
+                    <p className="text-[11px] text-stone-500">Crop / Classification</p>
+                    <p className="mt-0.5 font-bold capitalize text-[#1A1A1A]">
                       {polygon.crop_type || polygon.field_label || "Field"}
                     </p>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-gray-200 bg-navy-50/40 p-3.5">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-navy-700">
+                <div className="rounded-md border border-[#E5DDD3] bg-[#FAF6F0] p-3.5">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#8B4513]">
                     Surveyed Area (Multi-Unit Indian Standard)
                   </p>
                   <div className="grid grid-cols-4 gap-2 text-center">
-                    <div className="rounded-lg bg-white p-2 border border-gray-100">
-                      <p className="text-xs font-bold tabular-nums text-navy-900">
+                    <div className="rounded bg-white p-2 border border-[#E5DDD3]">
+                      <p className="text-xs font-bold tabular-nums text-[#0E3150]">
                         {areaHa > 0 ? areaHa.toFixed(3) : "—"}
                       </p>
-                      <p className="text-[10px] text-gray-500">Hectare</p>
+                      <p className="text-[10px] text-stone-500">Hectare</p>
                     </div>
-                    <div className="rounded-lg bg-white p-2 border border-gray-100">
-                      <p className="text-xs font-bold tabular-nums text-navy-900">
+                    <div className="rounded bg-white p-2 border border-[#E5DDD3]">
+                      <p className="text-xs font-bold tabular-nums text-[#0E3150]">
                         {areaBigha > 0 ? areaBigha.toFixed(2) : "—"}
                       </p>
-                      <p className="text-[10px] text-gray-500">Bigha (Std)</p>
+                      <p className="text-[10px] text-stone-500">Bigha (Std)</p>
                     </div>
-                    <div className="rounded-lg bg-white p-2 border border-gray-100">
-                      <p className="text-xs font-bold tabular-nums text-navy-900">
+                    <div className="rounded bg-white p-2 border border-[#E5DDD3]">
+                      <p className="text-xs font-bold tabular-nums text-[#0E3150]">
                         {areaAcres > 0 ? areaAcres.toFixed(2) : "—"}
                       </p>
-                      <p className="text-[10px] text-gray-500">Acres</p>
+                      <p className="text-[10px] text-stone-500">Acres</p>
                     </div>
-                    <div className="rounded-lg bg-white p-2 border border-gray-100">
-                      <p className="text-xs font-bold tabular-nums text-navy-900">
+                    <div className="rounded bg-white p-2 border border-[#E5DDD3]">
+                      <p className="text-xs font-bold tabular-nums text-[#0E3150]">
                         {areaSqM > 0 ? Math.round(areaSqM).toLocaleString() : "—"}
                       </p>
-                      <p className="text-[10px] text-gray-500">Sq. m</p>
+                      <p className="text-[10px] text-stone-500">Sq. m</p>
                     </div>
                   </div>
                 </div>

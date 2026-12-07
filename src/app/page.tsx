@@ -4,24 +4,20 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertCircle,
-  ArrowRight,
-  BarChart3,
-  CheckCircle,
+  Award,
+  CheckCircle2,
+  ChevronDown,
   Clock,
-  Crosshair,
-  Database,
   FileBadge2,
-  FileCheck,
-  Gauge,
-  Map as MapIcon,
-  Play,
+  FileCheck2,
+  FileSearch,
+  Globe,
+  Landmark,
+  Layers,
+  LocateFixed,
+  MapPinned,
   Scale,
-  Shield,
   ShieldCheck,
-  Sparkles,
-  Users,
-  Wheat,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import ParcelMiniShape from "@/components/ParcelMiniShape";
@@ -34,16 +30,6 @@ import {
 } from "@/lib/supabase";
 import type { PolygonRecord } from "@/types/polygon";
 
-interface KpiCardData {
-  id: string;
-  label: string;
-  value: string;
-  subtext: string;
-  tone: "neutral" | "positive" | "negative";
-  accent: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
 export default function HomePage() {
   const router = useRouter();
   const { t } = useLanguage();
@@ -53,6 +39,7 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [tableTab, setTableTab] = useState<"all" | "verified" | "highConf">("all");
   const [passbookTarget, setPassbookTarget] = useState<PolygonRecord | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     let active = true;
@@ -69,7 +56,7 @@ export default function HomePage() {
         console.error("Failed to fetch polygons:", err);
         if (active) {
           setError(
-            err instanceof Error ? err.message : "Failed to fetch polygon data"
+            err instanceof Error ? err.message : "Failed to load land records"
           );
         }
       })
@@ -82,45 +69,11 @@ export default function HomePage() {
     };
   }, []);
 
-  const stats = useMemo(() => {
-    const loaded = polygons.length;
-    const total = portalStats?.totalCount ?? loaded;
-    const verified =
-      portalStats?.verifiedCount ??
-      polygons.filter((p) => p.ground_truth === true).length;
-    const crops =
-      portalStats?.crops ??
-      (Array.from(
-        new Set(polygons.map((p) => p.crop_type).filter(Boolean))
-      ) as string[]);
-    const avgConfidence = portalStats?.avgConfidence ?? 0;
-    const highConfCount = portalStats?.highConfCount ?? 0;
-    const medConfCount = portalStats?.medConfCount ?? 0;
-    const lowConfCount = portalStats?.lowConfCount ?? 0;
-    const sampleSize = portalStats?.sampleSize || loaded || 1;
-    const mappedAreaHa = polygons.reduce(
-      (sum, p) => sum + (p.area_hectares ?? 0),
-      0
-    );
-
-    return {
-      loaded,
-      total,
-      verified,
-      crops,
-      avgConfidence,
-      highConfCount,
-      medConfCount,
-      lowConfCount,
-      sampleSize,
-      mappedAreaHa,
-    };
-  }, [polygons, portalStats]);
-
-  const spotlightParcel = useMemo(() => {
-    if (polygons.length === 0) return null;
-    return polygons.find((p) => p.ground_truth === true) ?? polygons[0];
-  }, [polygons]);
+  const totalCount = portalStats?.totalCount ?? polygons.length;
+  const sampleVerifiedParcel = useMemo(
+    () => polygons.find((p) => p.ground_truth === true) ?? polygons[0] ?? null,
+    [polygons]
+  );
 
   const displayedRows = useMemo(() => {
     if (tableTab === "verified") {
@@ -135,122 +88,6 @@ export default function HomePage() {
     return polygons.slice(0, 10);
   }, [polygons, tableTab]);
 
-  const kpis: KpiCardData[] = error
-    ? [
-        {
-          id: "total",
-          label: t("kpiTotal"),
-          value: "—",
-          subtext: "Unable to load",
-          tone: "negative",
-          accent: "border-t-red-500",
-          icon: Database,
-        },
-        {
-          id: "verified",
-          label: t("kpiVerified"),
-          value: "—",
-          subtext: "Unable to load",
-          tone: "negative",
-          accent: "border-t-red-500",
-          icon: ShieldCheck,
-        },
-        {
-          id: "crops",
-          label: t("kpiCrops"),
-          value: "—",
-          subtext: "Unable to load",
-          tone: "negative",
-          accent: "border-t-red-500",
-          icon: Wheat,
-        },
-        {
-          id: "confidence",
-          label: t("kpiConfidence"),
-          value: "—",
-          subtext: "Unable to load",
-          tone: "negative",
-          accent: "border-t-red-500",
-          icon: Gauge,
-        },
-      ]
-    : [
-        {
-          id: "total",
-          label: t("kpiTotal"),
-          value: stats.total.toLocaleString(),
-          subtext: `${stats.loaded} sampled • ${stats.mappedAreaHa.toFixed(1)} ha`,
-          tone: "neutral",
-          accent: "border-t-navy-600",
-          icon: Database,
-        },
-        {
-          id: "verified",
-          label: t("kpiVerified"),
-          value: stats.verified.toLocaleString(),
-          subtext: `${
-            stats.total > 0
-              ? ((stats.verified / stats.total) * 100).toFixed(2)
-              : "0.00"
-          }% of total DB`,
-          tone: "positive",
-          accent: "border-t-gov-green-500",
-          icon: ShieldCheck,
-        },
-        {
-          id: "crops",
-          label: t("kpiCrops"),
-          value: stats.crops.length.toString(),
-          subtext:
-            stats.crops.length > 0
-              ? stats.crops.slice(0, 3).join(", ")
-              : "Pending tagging",
-          tone: "neutral",
-          accent: "border-t-gov-gold-500",
-          icon: Wheat,
-        },
-        {
-          id: "confidence",
-          label: t("kpiConfidence"),
-          value: `${stats.avgConfidence.toFixed(1)}%`,
-          subtext: `${stats.highConfCount} high-conf parcels`,
-          tone: stats.avgConfidence >= 50 ? "positive" : "neutral",
-          accent: "border-t-indigo-500",
-          icon: Gauge,
-        },
-      ];
-
-  const quickActions = [
-    {
-      href: "/map-view",
-      icon: MapIcon,
-      title: t("qaMapTitle"),
-      description: t("qaMapDesc"),
-      color: "bg-gov-green-50 text-gov-green-600 group-hover:bg-gov-green-100",
-    },
-    {
-      href: "/land-records",
-      icon: FileCheck,
-      title: t("qaRecordsTitle"),
-      description: t("qaRecordsDesc"),
-      color: "bg-navy-50 text-navy-600 group-hover:bg-navy-100",
-    },
-    {
-      href: "/map-view?dispute=true",
-      icon: AlertCircle,
-      title: t("qaDisputeTitle"),
-      description: t("qaDisputeDesc"),
-      color: "bg-amber-50 text-amber-600 group-hover:bg-amber-100",
-    },
-    {
-      href: "/map-view?gps=true",
-      icon: Crosshair,
-      title: t("qaGpsTitle"),
-      description: t("qaGpsDesc"),
-      color: "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100",
-    },
-  ];
-
   const handleSearch = (type: SearchFieldType, query: string) => {
     const params = new URLSearchParams();
     if (query) {
@@ -262,505 +99,342 @@ export default function HomePage() {
     );
   };
 
-  const verifiedPct =
-    stats.total > 0 ? Math.min(100, (stats.verified / stats.total) * 100) : 0;
-  const donutRadius = 32;
-  const donutCirc = 2 * Math.PI * donutRadius;
-  const donutStrokeDash = (verifiedPct / 100) * donutCirc;
+  // Uniform institutional quick-access cards (no duplicate Citizen Desk box!)
+  const quickServices = [
+    {
+      href: "/map-view",
+      icon: MapPinned,
+      title: t("svcMapTitle"),
+      subtitle: t("svcMapSub"),
+    },
+    {
+      href: "/land-records",
+      icon: FileSearch,
+      title: t("svcRecordsTitle"),
+      subtitle: t("svcRecordsSub"),
+    },
+    {
+      onClick: () =>
+        sampleVerifiedParcel
+          ? setPassbookTarget(sampleVerifiedParcel)
+          : router.push("/land-records"),
+      icon: FileBadge2,
+      title: t("svcPassbookTitle"),
+      subtitle: t("svcPassbookSub"),
+    },
+    {
+      href: "/map-view?dispute=true",
+      icon: Scale,
+      title: t("svcDisputeTitle"),
+      subtitle: t("svcDisputeSub"),
+    },
+    {
+      href: "/map-view?gps=true",
+      icon: LocateFixed,
+      title: t("svcGpsTitle"),
+      subtitle: t("svcGpsSub"),
+    },
+  ];
+
+  const portalHighlights = [
+    {
+      icon: Layers,
+      title: t("p1Title"),
+      description: t("p1Desc"),
+    },
+    {
+      icon: FileCheck2,
+      title: t("p2Title"),
+      description: t("p2Desc"),
+    },
+    {
+      icon: Clock,
+      title: t("p3Title"),
+      description: t("p3Desc"),
+    },
+    {
+      icon: Globe,
+      title: t("p4Title"),
+      description: t("p4Desc"),
+    },
+  ];
+
+  const faqs = [
+    { q: t("faq1Q"), a: t("faq1A") },
+    { q: t("faq2Q"), a: t("faq2A") },
+    { q: t("faq3Q"), a: t("faq3A") },
+    { q: t("faq4Q"), a: t("faq4A") },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero with Live Parcel Spotlight */}
-      <section className="relative overflow-hidden bg-navy-900 pb-24 pt-12 lg:pt-14">
+    <div id="main-content" className="min-h-screen bg-[#FAF7F2] text-stone-900">
+      {/* Section 1: Apuni Sarkar Warm Cream Hero Blending into Agricultural Field Backdrop */}
+      <section className="relative overflow-hidden border-b border-[#E5DDD3] bg-[#FBF7F2]">
+        {/* Right-aligned sunlit farmland backdrop image with smooth warm cream feather */}
         <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
-            backgroundSize: "34px 34px",
-          }}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[60%] bg-cover bg-center opacity-35 lg:opacity-95"
+          style={{ backgroundImage: "url('/images/hero-fields.jpg')" }}
         />
-        <div className="pointer-events-none absolute -top-32 left-1/3 h-96 w-[600px] -translate-x-1/2 rounded-full bg-gov-green-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-0 h-80 w-96 rounded-full bg-gov-gold-500/10 blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FBF7F2] via-[#FBF7F2]/92 via-45% to-[#FBF7F2]/20"
+        />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.75fr]">
-            {/* Left Column: Title, Search, Sample Chips */}
-            <div className="text-center lg:text-left">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-gov-green-500/30 bg-gov-green-500/10 px-4 py-1.5 text-xs font-semibold text-gov-green-400">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gov-green-400" />
-                {t("heroBadge")}
-                {portalStats
-                  ? ` • ${portalStats.totalCount.toLocaleString()} Parcels`
-                  : ""}
-              </div>
+        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:px-8 lg:pb-24 lg:pt-14">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#DFD5C7] bg-white/95 px-3.5 py-1 text-xs font-medium text-[#723814] shadow-xs">
+              <Landmark className="h-3.5 w-3.5 text-[#8B4513]" strokeWidth={1.75} />
+              <span>{t("heroBadge")}</span>
+            </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-                {t("heroTitle")}
-              </h1>
-              <p className="mt-2.5 text-lg font-medium text-navy-200 sm:text-xl">
-                {t("heroSubtitle")}
-              </p>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-navy-300 mx-auto lg:mx-0">
-                {t("heroDesc")}
-              </p>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1A1A1A] sm:text-5xl">
+              {t("heroTitle")}
+            </h1>
+            <p className="mt-2 text-lg font-medium text-[#8B4513] sm:text-xl">
+              {t("heroSubtitle")}
+            </p>
+            <p className="mt-2.5 text-sm leading-relaxed text-stone-700">
+              {t("heroDesc")}
+            </p>
 
-              <div className="mt-7 flex justify-center lg:justify-start">
-                <SearchBar
-                  onSearch={handleSearch}
-                  placeholder={t("searchPlaceholder")}
-                  searchLabel={t("searchBtn")}
-                />
-              </div>
+            {/* Clean Uniform Guarantee Badges */}
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-stone-700">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-[#8B4513]" strokeWidth={1.75} />
+                {t("trustVerified")}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Award className="h-4 w-4 text-[#8B4513]" strokeWidth={1.75} />
+                {t("certTitleShort")}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-[#15803D]" strokeWidth={1.75} />
+                {totalCount > 0
+                  ? `${totalCount.toLocaleString()} ${t("parcelsIndexedSuffix")}`
+                  : t("trustPublic")}
+              </span>
+            </div>
 
-              {/* Quick Sample Query Chips */}
-              <div className="mt-3.5 flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs">
-                <span className="text-navy-400">Try:</span>
-                {[
-                  { label: "field_000000000", field: "polygonId" as const },
-                  { label: "Rakesh Kumar", field: "ownerName" as const },
-                  { label: "63640326250788", field: "bhoId" as const },
-                ].map((sample) => (
+            {/* Search Input */}
+            <div className="mt-6">
+              <SearchBar
+                onSearch={handleSearch}
+                placeholder={t("searchPlaceholder")}
+                searchLabel={t("searchBtn")}
+              />
+            </div>
+
+            {/* Quick Example Lookup Links */}
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-stone-600">
+              <span>{t("sampleSearchLabel")}</span>
+              {[
+                { label: "field_000000000", field: "polygonId" as const },
+                { label: "Rakesh Kumar", field: "ownerName" as const },
+                { label: "63640326250788", field: "bhoId" as const },
+              ].map((sample, idx) => (
+                <React.Fragment key={sample.label}>
+                  {idx > 0 && <span className="text-stone-400">•</span>}
                   <button
-                    key={sample.label}
                     type="button"
                     onClick={() => handleSearch(sample.field, sample.label)}
-                    className="cursor-pointer rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] text-navy-100 transition-colors hover:bg-white/15 hover:text-white"
+                    className="cursor-pointer font-mono text-[#8B4513] underline underline-offset-2 hover:text-[#5C2D0C]"
                   >
                     {sample.label}
                   </button>
-                ))}
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-                {[
-                  { icon: Shield, text: t("trustVerified") },
-                  { icon: Clock, text: t("trustRealtime") },
-                  { icon: Users, text: t("trustPublic") },
-                ].map(({ icon: Icon, text }) => (
-                  <div
-                    key={text}
-                    className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-navy-100"
-                  >
-                    <Icon className="h-3.5 w-3.5 text-gov-green-400" />
-                    <span>{text}</span>
-                  </div>
-                ))}
-              </div>
+                </React.Fragment>
+              ))}
             </div>
 
-            {/* Right Column: Live Featured Parcel Spotlight */}
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-5 text-white shadow-2xl backdrop-blur-md">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gov-green-400">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Live Verified Spotlight
-                </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[10px] text-navy-200">
-                  PostGIS • Supabase
-                </span>
-              </div>
-
-              {loading || !spotlightParcel ? (
-                <div className="py-8 text-center text-xs text-navy-300">
-                  Loading live parcel preview...
-                </div>
-              ) : (
-                <div className="mt-4 space-y-4">
-                  <div className="flex items-center gap-4">
-                    <ParcelMiniShape
-                      wkt={spotlightParcel.geometry_wkt}
-                      verified={Boolean(spotlightParcel.ground_truth)}
-                      size={74}
-                      className="border-white/20 bg-white/10"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-mono text-base font-bold text-white">
-                        {spotlightParcel.polygon_id}
-                      </p>
-                      <p className="mt-0.5 truncate text-sm font-medium text-navy-100">
-                        {spotlightParcel.owner_name || t("unassigned")}
-                      </p>
-                      <p className="mt-1 font-mono text-[11px] text-navy-300">
-                        Bhoomi ID: {spotlightParcel.bho_id || "—"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-xl bg-white/5 p-2.5 border border-white/10">
-                      <p className="text-xs font-bold tabular-nums text-white">
-                        {spotlightParcel.area_hectares
-                          ? `${spotlightParcel.area_hectares.toFixed(2)} ha`
-                          : "—"}
-                      </p>
-                      <p className="text-[10px] text-navy-300">Area</p>
-                    </div>
-                    <div className="rounded-xl bg-white/5 p-2.5 border border-white/10">
-                      <p className="text-xs font-bold tabular-nums text-gov-green-400">
-                        {typeof spotlightParcel.confidence_mean === "number"
-                          ? `${Math.round(spotlightParcel.confidence_mean * 100)}%`
-                          : "—"}
-                      </p>
-                      <p className="text-[10px] text-navy-300">Confidence</p>
-                    </div>
-                    <div className="rounded-xl bg-white/5 p-2.5 border border-white/10">
-                      <p className="text-xs font-bold text-gov-gold-400">
-                        {spotlightParcel.ground_truth ? "Verified" : "Pending"}
-                      </p>
-                      <p className="text-[10px] text-navy-300">Status</p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <Link
-                      href={`/map-view?parcel=${encodeURIComponent(
-                        spotlightParcel.polygon_id
-                      )}`}
-                      className="flex items-center justify-center gap-1.5 rounded-xl bg-gov-green-600 px-3 py-2.5 text-xs font-bold text-white no-underline transition-colors hover:bg-gov-green-500"
-                    >
-                      <MapIcon className="h-3.5 w-3.5" />
-                      Inspect on Map
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setPassbookTarget(spotlightParcel)}
-                      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
-                    >
-                      <FileBadge2 className="h-3.5 w-3.5" />
-                      {t("passbookBtn")}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* KPI Bento Cards */}
-      <section className="relative z-10 -mt-12 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {error && (
-          <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 shadow-sm sm:text-sm">
-            <strong>Supabase Connection Issue:</strong> {error}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {loading
-            ? Array.from({ length: 4 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
-                >
-                  <div className="skeleton-pulse mb-3 h-4 w-24 rounded bg-gray-200" />
-                  <div className="skeleton-pulse mb-2 h-8 w-20 rounded bg-gray-200" />
-                  <div className="skeleton-pulse h-3 w-28 rounded bg-gray-200" />
-                </div>
-              ))
-            : kpis.map((card) => {
-                const Icon = card.icon;
-                const toneColor =
-                  card.tone === "positive"
-                    ? "text-gov-green-600"
-                    : card.tone === "negative"
-                    ? "text-red-600"
-                    : "text-gray-500";
-                return (
-                  <article
-                    key={card.id}
-                    className={`group rounded-2xl border border-gray-200 border-t-4 ${card.accent} bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-50 text-navy-700 transition-colors group-hover:bg-navy-100">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className={`text-right text-xs font-semibold ${toneColor}`}>
-                        {card.subtext}
-                      </span>
-                    </div>
-                    <div className="mt-4">
-                      <p className="text-2xl font-bold tabular-nums text-gray-900">
-                        {card.value}
-                      </p>
-                      <p className="mt-0.5 text-sm font-medium text-gray-500">
-                        {card.label}
-                      </p>
-                    </div>
-                  </article>
-                );
-              })}
-        </div>
-
-        {/* Analytics & Interactive Demo Row */}
-        {!loading && !error && stats.loaded > 0 && (
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm lg:col-span-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-600">
-                  <BarChart3 className="h-4 w-4 text-navy-600" />
-                  <span>
-                    Geospatial Telemetry ({stats.sampleSize} sampled •{" "}
-                    {stats.mappedAreaHa.toFixed(1)} ha /{" "}
-                    {((stats.mappedAreaHa * 10000) / 2529.29).toFixed(0)} bigha)
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center">
-                <div className="flex items-center gap-4">
-                  <div className="relative h-20 w-20 shrink-0">
-                    <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80">
-                      <circle
-                        cx="40"
-                        cy="40"
-                        r={donutRadius}
-                        stroke="#e5e7eb"
-                        strokeWidth="8"
-                        fill="none"
-                      />
-                      <circle
-                        cx="40"
-                        cy="40"
-                        r={donutRadius}
-                        stroke="#16a34a"
-                        strokeWidth="8"
-                        strokeLinecap="round"
-                        fill="none"
-                        strokeDasharray={`${Math.max(donutStrokeDash, 3)} ${donutCirc}`}
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-xs font-bold tabular-nums text-gray-900">
-                        {verifiedPct.toFixed(1)}%
-                      </span>
-                      <span className="text-[9px] text-gray-400">Verified</span>
-                    </div>
-                  </div>
-                  <div className="space-y-1 text-xs">
-                    <p className="font-semibold text-gray-800">
-                      Ground Truth Audit
-                    </p>
-                    <p className="text-gray-500">
-                      <span className="font-bold text-gov-green-600">
-                        {stats.verified}
-                      </span>{" "}
-                      verified •{" "}
-                      <span className="font-bold text-gray-700">
-                        {(stats.total - stats.verified).toLocaleString()}
-                      </span>{" "}
-                      pending
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex-1 space-y-2 border-t border-gray-100 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
-                    <span className="font-semibold text-gray-700">
-                      AI Boundary Confidence Tiers
-                    </span>
-                    <span className="font-mono text-[11px] text-gray-500">
-                      Mean: {stats.avgConfidence.toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="flex h-3 w-full overflow-hidden rounded-full bg-gray-100">
-                    <div
-                      className="bg-gov-green-500 transition-all"
-                      style={{
-                        width: `${(stats.highConfCount / stats.sampleSize) * 100}%`,
-                      }}
-                    />
-                    <div
-                      className="bg-amber-400 transition-all"
-                      style={{
-                        width: `${(stats.medConfCount / stats.sampleSize) * 100}%`,
-                      }}
-                    />
-                    <div
-                      className="bg-rose-400 transition-all"
-                      style={{
-                        width: `${(stats.lowConfCount / stats.sampleSize) * 100}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="flex flex-wrap gap-3 text-[11px] text-gray-600">
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2 w-2 rounded-full bg-gov-green-500" />
-                      High ≥60%: <strong>{stats.highConfCount}</strong>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2 w-2 rounded-full bg-amber-400" />
-                      Med 45–59%: <strong>{stats.medConfCount}</strong>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2 w-2 rounded-full bg-rose-400" />
-                      Low &lt;45%: <strong>{stats.lowConfCount}</strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-navy-200 bg-gradient-to-br from-navy-900 to-navy-800 p-5 text-white shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gov-green-400">
-                <Sparkles className="h-4 w-4" />
-                <span>Interactive Demo Scenarios</span>
-              </div>
-              <p className="mt-1 text-xs text-navy-200">
-                Jump directly into live workflows:
-              </p>
-              <div className="mt-3 space-y-2">
-                <Link
-                  href="/map-view?demo=verified"
-                  className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-white/15"
-                >
-                  <span className="flex items-center gap-2">
-                    <Play className="h-3.5 w-3.5 text-gov-green-400" />
-                    Verified Parcel + Passbook
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-navy-300" />
-                </Link>
-                <Link
-                  href="/map-view?demo=conflict"
-                  className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-white/15"
-                >
-                  <span className="flex items-center gap-2">
-                    <Scale className="h-3.5 w-3.5 text-amber-400" />
-                    Auto Boundary Conflict Check
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-navy-300" />
-                </Link>
-                <Link
-                  href="/map-view?gps=true"
-                  className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-white/15"
-                >
-                  <span className="flex items-center gap-2">
-                    <Crosshair className="h-3.5 w-3.5 text-sky-400" />
-                    Live GPS Field Matcher RPC
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-navy-300" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Quick Actions */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <h2 className="text-lg font-bold text-gray-900">{t("quickActions")}</h2>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {quickActions.map((item) => {
-            const Icon = item.icon;
-            return (
+            {/* Signature Primary & Secondary Portal Actions */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
-                key={item.title}
-                href={item.href}
-                className="group flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm no-underline transition-all hover:-translate-y-0.5 hover:border-navy-200 hover:shadow-md"
+                href="/map-view"
+                className="inline-flex items-center gap-2 rounded-md bg-[#8B4513] px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-xs transition-colors hover:bg-[#723814]"
               >
-                <div
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors ${item.color}`}
-                >
-                  <Icon className="h-6 w-6" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-gray-900">
-                    {item.title}
-                  </p>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-gray-500">
-                    {item.description}
-                  </p>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-gray-300 transition-transform group-hover:translate-x-1 group-hover:text-navy-600" />
+                <MapPinned className="h-4 w-4" strokeWidth={1.8} />
+                {t("openGisMapBtn")}
               </Link>
+              <Link
+                href="/land-records"
+                className="inline-flex items-center gap-2 rounded-md border border-[#C9B9A6] bg-[#F5EDE3] px-5 py-2.5 text-sm font-semibold text-[#723814] no-underline transition-colors hover:bg-[#EDE0D1]"
+              >
+                {t("exploreLandRecordsBtn")}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 2: Quick Action Citizen Tiles */}
+      <section className="relative z-10 -mt-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+          {quickServices.map((item) => {
+            const Icon = item.icon;
+            const inner = (
+              <div className="group flex h-full flex-col items-center rounded-md border border-[#E5DDD3] bg-white px-4 py-5 text-center shadow-sm transition-all hover:border-[#8B4513] hover:shadow-md">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5DDD3] bg-[#FBF5EE] text-[#8B4513] transition-colors group-hover:bg-[#8B4513] group-hover:text-white">
+                  <Icon className="h-5 w-5" strokeWidth={1.65} />
+                </div>
+                <p className="mt-3 text-sm font-semibold text-[#1A1A1A]">
+                  {item.title}
+                </p>
+                <p className="mt-1 text-xs text-stone-500">{item.subtitle}</p>
+              </div>
+            );
+
+            if (item.href) {
+              return (
+                <Link key={item.title} href={item.href} className="no-underline">
+                  {inner}
+                </Link>
+              );
+            }
+
+            return (
+              <button
+                key={item.title}
+                type="button"
+                onClick={item.onClick}
+                className="cursor-pointer text-left"
+              >
+                {inner}
+              </button>
             );
           })}
         </div>
       </section>
 
-      {/* Recent Polygons Table with Quick Filter Tabs */}
-      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">
-              {t("recentPolygons")}
-            </h2>
-            <p className="text-sm text-gray-500">
-              {t("recentSubtitle")} ({displayedRows.length} /{" "}
-              {stats.total.toLocaleString()})
-            </p>
+      {/* Section 3: Key Portal Features Band */}
+      <section className="mt-10 border-y border-[#E5DDD3] bg-white py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-col gap-1 border-b border-[#EFE8DF] pb-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-lg font-bold text-[#1A1A1A]">
+                {t("pillarsHeading")}
+              </h2>
+              <p className="text-xs text-stone-600">{t("pillarsSub")}</p>
+            </div>
+            {totalCount > 0 && (
+              <span className="text-xs font-semibold text-[#8B4513]">
+                {totalCount.toLocaleString()} {t("registeredParcelsSuffix")}
+              </span>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-xl border border-gray-200 bg-white p-1 shadow-xs">
-              {(
-                [
-                  { id: "all", label: "All Sample" },
-                  { id: "verified", label: "Verified Only" },
-                  { id: "highConf", label: "High Conf ≥55%" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setTableTab(tab.id)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    tableTab === tab.id
-                      ? "bg-navy-700 text-white"
-                      : "text-gray-600 hover:bg-gray-100"
-                  }`}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {portalHighlights.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-md border border-[#E5DDD3] bg-[#FAF7F2]/60 p-5"
                 >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <Link
-              href="/map-view"
-              className="flex items-center gap-1.5 rounded-xl border border-navy-200 bg-navy-50 px-3.5 py-2 text-xs font-semibold text-navy-700 no-underline transition-colors hover:bg-navy-100 sm:text-sm"
-            >
-              {t("viewAllOnMap")}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+                  <div className="flex h-10 w-10 items-center justify-center rounded border border-[#E5DDD3] bg-white text-[#8B4513]">
+                    <Icon className="h-5 w-5" strokeWidth={1.65} />
+                  </div>
+                  <h3 className="mt-3.5 text-sm font-bold text-[#1A1A1A]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
+                    {item.description}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
+      </section>
 
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      {/* Section 4: Registered Field Polygons Ledger */}
+      <section className="mx-auto max-w-7xl px-4 py-10 pb-14 sm:px-6 lg:px-8">
+        {error && (
+          <div className="mb-4 rounded border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-800 sm:text-sm">
+            <strong>Notice:</strong> {error}
+          </div>
+        )}
+
+        <div className="rounded-md border border-[#E5DDD3] bg-white shadow-xs">
+          <div className="flex flex-col gap-3 border-b border-[#E5DDD3] bg-[#FAF6F0] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-bold text-[#1A1A1A]">
+                {t("recentPolygons")}
+              </h2>
+              <p className="text-xs text-stone-600">
+                {t("showingWord")} {displayedRows.length} {t("ofWord")}{" "}
+                {totalCount > 0 ? totalCount.toLocaleString() : "—"}{" "}
+                {t("registeredRecordsSuffix")}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex rounded border border-[#DFD5C7] bg-white p-0.5">
+                {(
+                  [
+                    { id: "all", label: t("tabAll") },
+                    { id: "verified", label: t("tabVerified") },
+                    { id: "highConf", label: t("tabHighConf") },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setTableTab(tab.id)}
+                    className={`cursor-pointer rounded px-3 py-1 text-xs font-medium transition-colors ${
+                      tableTab === tab.id
+                        ? "bg-[#8B4513] text-white"
+                        : "text-stone-600 hover:text-[#1A1A1A]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <Link
+                href="/land-records"
+                className="inline-flex items-center gap-1 rounded border border-[#8B4513] bg-white px-3 py-1.5 text-xs font-semibold text-[#8B4513] no-underline transition-colors hover:bg-[#8B4513] hover:text-white"
+              >
+                {t("fullDirectoryBtn")}
+              </Link>
+            </div>
+          </div>
+
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full text-left">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50/90">
-                  <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <tr className="border-b border-[#E5DDD3] bg-[#FAF7F2]">
+                  <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-stone-600">
                     {t("colPolygonId")}
                   </th>
-                  <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-stone-600">
                     {t("colOwner")}
                   </th>
-                  <th className="hidden md:table-cell px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <th className="hidden md:table-cell px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-stone-600">
                     {t("colCrop")}
                   </th>
-                  <th className="hidden lg:table-cell px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <th className="hidden lg:table-cell px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-stone-600">
                     {t("colArea")}
                   </th>
-                  <th className="hidden sm:table-cell px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <th className="hidden sm:table-cell px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-stone-600">
                     {t("colConfidence")}
                   </th>
-                  <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-stone-600">
                     {t("colGroundTruth")}
                   </th>
-                  <th className="px-4 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-stone-600">
                     {t("colActions")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#EFE8DF] text-sm">
                 {loading
-                  ? Array.from({ length: 5 }).map((_, rowIdx) => (
+                  ? Array.from({ length: 6 }).map((_, rowIdx) => (
                       <tr key={rowIdx}>
                         {Array.from({ length: 7 }).map((__, colIdx) => (
-                          <td key={colIdx} className="px-4 py-4">
+                          <td key={colIdx} className="px-4 py-3.5">
                             <div
-                              className="skeleton-pulse h-4 rounded bg-gray-200"
+                              className="skeleton-pulse h-3.5 rounded bg-stone-200"
                               style={{
                                 width: `${55 + ((rowIdx * 9 + colIdx * 11) % 35)}%`,
                               }}
@@ -778,97 +452,88 @@ export default function HomePage() {
                         ? (poly.area_sq_m / 2529.29).toFixed(2)
                         : null;
                       return (
-                        <tr
-                          key={poly.polygon_id}
-                          className="transition-colors hover:bg-navy-50/50"
-                        >
-                          <td className="px-4 py-3.5">
+                        <tr key={poly.polygon_id} className="hover:bg-[#FAF7F2]">
+                          <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
                               <ParcelMiniShape
                                 wkt={poly.geometry_wkt}
                                 verified={Boolean(poly.ground_truth)}
-                                size={38}
+                                size={34}
+                                className="border-[#E5DDD3] bg-[#FAF7F2]"
                               />
                               <div>
-                                <p className="font-mono text-sm font-semibold text-gray-900">
+                                <p className="font-mono text-xs font-semibold text-[#1A1A1A]">
                                   {poly.polygon_id}
                                 </p>
-                                <p className="font-mono text-xs text-gray-500">
-                                  Bhoomi: {poly.bho_id || "N/A"}
+                                <p className="font-mono text-[11px] text-stone-500">
+                                  Bhoomi ID: {poly.bho_id || "N/A"}
                                 </p>
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-3.5">
-                            <p className="text-sm font-medium text-gray-900">
-                              {poly.owner_name || t("unassigned")}
-                            </p>
+                          <td className="px-4 py-3 text-stone-800">
+                            {poly.owner_name || t("unassigned")}
                           </td>
-                          <td className="hidden md:table-cell px-4 py-3.5">
-                            <span className="inline-flex items-center gap-1.5 text-sm capitalize text-gray-800">
-                              <Wheat className="h-3.5 w-3.5 text-amber-500" />
-                              {poly.crop_type || "Unassigned"}
-                            </span>
+                          <td className="hidden md:table-cell px-4 py-3 capitalize text-stone-700">
+                            {poly.crop_type || t("unassignedCrop")}
                           </td>
-                          <td className="hidden lg:table-cell px-4 py-3.5 tabular-nums">
+                          <td className="hidden lg:table-cell px-4 py-3 tabular-nums">
                             {poly.area_hectares && poly.area_hectares > 0 ? (
                               <div>
-                                <p className="text-sm font-semibold text-gray-800">
+                                <p className="font-medium text-stone-900">
                                   {poly.area_hectares.toFixed(2)} ha
                                 </p>
                                 {bigha && (
-                                  <p className="text-[11px] text-gray-400">
+                                  <p className="text-[11px] text-stone-500">
                                     {bigha} bigha
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <span className="text-xs text-gray-400">—</span>
+                              <span className="text-xs text-stone-400">—</span>
                             )}
                           </td>
-                          <td className="hidden sm:table-cell px-4 py-3.5">
+                          <td className="hidden sm:table-cell px-4 py-3">
                             {confPct !== null ? (
                               <div className="flex items-center gap-2">
-                                <div className="h-1.5 w-16 overflow-hidden rounded-full bg-gray-200">
+                                <div className="h-1.5 w-14 overflow-hidden rounded-full bg-stone-200">
                                   <div
-                                    className={`h-full rounded-full ${
+                                    className={`h-full ${
                                       confPct >= 60
-                                        ? "bg-gov-green-500"
-                                        : "bg-amber-500"
+                                        ? "bg-[#15803D]"
+                                        : "bg-[#D97706]"
                                     }`}
                                     style={{ width: `${Math.min(confPct, 100)}%` }}
                                   />
                                 </div>
-                                <span className="text-xs font-semibold tabular-nums text-gray-700">
+                                <span className="text-xs font-medium tabular-nums text-stone-700">
                                   {confPct}%
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-xs text-gray-400">—</span>
+                              <span className="text-xs text-stone-400">—</span>
                             )}
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td className="px-4 py-3 text-xs font-semibold">
                             {poly.ground_truth ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700">
-                                <CheckCircle className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[#15803D]">
+                                <CheckCircle2 className="h-3 w-3" />
                                 {t("verified")}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-semibold text-gray-500">
+                              <span className="inline-flex items-center rounded border border-stone-200 bg-stone-100 px-2 py-0.5 text-stone-600">
                                 {t("pending")}
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-3.5 text-right">
+                          <td className="px-4 py-3 text-right text-xs">
                             <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => setPassbookTarget(poly)}
-                                title={t("passbookBtn")}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition-colors hover:border-navy-300 hover:bg-navy-50 hover:text-navy-700"
+                                className="cursor-pointer rounded border border-[#D6CEC2] bg-white px-2.5 py-1 font-medium text-stone-700 transition-colors hover:border-[#8B4513] hover:text-[#8B4513]"
                               >
-                                <FileBadge2 className="h-3.5 w-3.5" />
-                                <span className="hidden xl:inline">Passbook</span>
+                                {t("passbookShort")}
                               </button>
                               <button
                                 type="button"
@@ -879,12 +544,9 @@ export default function HomePage() {
                                     )}`
                                   )
                                 }
-                                title={t("viewOnMap")}
-                                aria-label={`View ${poly.polygon_id} on map`}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-navy-700 transition-colors hover:border-gov-green-300 hover:bg-gov-green-50 hover:text-gov-green-700"
+                                className="cursor-pointer rounded bg-[#8B4513] px-2.5 py-1 font-medium text-white transition-colors hover:bg-[#723814]"
                               >
-                                <MapIcon className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">Map</span>
+                                {t("mapShort")}
                               </button>
                             </div>
                           </td>
@@ -893,6 +555,48 @@ export default function HomePage() {
                     })}
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 5: Citizen Frequently Asked Questions (Apuni Sarkar Style) */}
+      <section className="border-t border-[#E5DDD3] bg-white py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-5 border-b border-[#EFE8DF] pb-3">
+            <h2 className="text-lg font-bold text-[#1A1A1A]">
+              {t("faqHeading")}
+            </h2>
+            <p className="text-xs text-stone-600">{t("faqSub")}</p>
+          </div>
+
+          <div className="divide-y divide-[#E5DDD3] rounded-md border border-[#E5DDD3] bg-[#FAF7F2]/50">
+            {faqs.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#FAF6F0]"
+                  >
+                    <span className="text-sm font-semibold text-[#1A1A1A]">
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#8B4513] transition-transform ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-[#EFE8DF] bg-white px-5 py-3.5 text-xs leading-relaxed text-stone-700 sm:text-sm">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
