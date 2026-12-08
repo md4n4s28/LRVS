@@ -2,7 +2,7 @@ export type Locale = "en" | "hi";
 
 export const translations = {
   en: {
-    govDeptBar: "भारत सरकार | Government of India - Department of Land Resources",
+    govDeptBar: "",
     skipToMain: "Skip to main content",
     brandTitle: "BHOOMI ABHILEKH",
     brandSubtitle: "भूमि अभिलेख",
