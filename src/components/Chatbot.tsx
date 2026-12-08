@@ -1,15 +1,18 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowUpRight,
   Bot,
   MapPin,
   MessageCircle,
   Mic,
   MicOff,
   Minus,
+  RotateCcw,
   Send,
+  Sparkles,
   X,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -23,6 +26,8 @@ interface RagMatchMeta {
 
 interface ExtendedChatMessage extends ChatMessage {
   matches?: RagMatchMeta[];
+  actionUrl?: string;
+  actionLabel?: string;
 }
 
 interface SpeechRecognitionEventLike {
@@ -56,15 +61,19 @@ const WELCOME_MSG: ExtendedChatMessage = {
 const QUICK_PROMPTS_EN = [
   "Total parcels",
   "Verified fields",
+  "Download passbook?",
+  "Best Rabi crops?",
+  "Boundary overlap?",
   "Rakesh Kumar",
-  "Highest confidence",
 ];
 
 const QUICK_PROMPTS_HI = [
   "कुल खेत",
   "सत्यापित खेत",
+  "पासबुक डाउनलोड?",
+  "रबी की फसलें?",
+  "सीमा विवाद जांच?",
   "Rakesh Kumar",
-  "उच्चतम विश्वास",
 ];
 
 export default function Chatbot() {
@@ -75,7 +84,17 @@ export default function Chatbot() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
-  const [voiceSupported, setVoiceSupported] = useState(false);
+  const voiceSupported = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const win = window as unknown as {
+        SpeechRecognition?: unknown;
+        webkitSpeechRecognition?: unknown;
+      };
+      return Boolean(win.SpeechRecognition || win.webkitSpeechRecognition);
+    },
+    () => false
+  );
   const reactId = useId();
   const sessionId = `session-${reactId}`;
   const msgCounterRef = useRef(0);
@@ -105,7 +124,6 @@ export default function Chatbot() {
       recognition.onerror = () => setListening(false);
       recognition.onend = () => setListening(false);
       recognitionRef.current = recognition;
-      queueMicrotask(() => setVoiceSupported(true));
     }
   }, [locale]);
 
@@ -115,24 +133,24 @@ export default function Chatbot() {
 
   useEffect(() => {
     if (open) {
-      setTimeout(() => inputRef.current?.focus(), 150);
+      const timer = setTimeout(() => inputRef.current?.focus(), 120);
+      return () => clearTimeout(timer);
     }
   }, [open]);
 
-  const sendMessage = async (textOverride?: string) => {
-    const text = (textOverride ?? input).trim();
+  const sendMessage = async (overrideText?: string) => {
+    const text = (overrideText ?? input).trim();
     if (!text || loading) return;
 
-    const seq = ++msgCounterRef.current;
+    const userSeq = ++msgCounterRef.current;
     const userMsg: ExtendedChatMessage = {
-      id: `user-${seq}`,
+      id: `user-${userSeq}`,
       sender: "user",
       text,
       timestamp: new Date().toISOString(),
     };
-
     setMessages((prev) => [...prev, userMsg]);
-    if (!textOverride) setInput("");
+    setInput("");
     setLoading(true);
 
     try {
@@ -146,6 +164,8 @@ export default function Chatbot() {
         reply?: string;
         matchedIds?: string[];
         matches?: RagMatchMeta[];
+        actionUrl?: string;
+        actionLabel?: string;
       };
       const botSeq = ++msgCounterRef.current;
       const botMsg: ExtendedChatMessage = {
@@ -153,10 +173,14 @@ export default function Chatbot() {
         sender: "bot",
         text: data.success
           ? data.reply || "Done."
-          : "Sorry, an error occurred. Please try again.",
+          : locale === "hi"
+            ? "क्षमा करें, अभी उत्तर प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।"
+            : "Sorry, could not process that request right now. Please try again.",
         timestamp: new Date().toISOString(),
         matchedIds: data.matchedIds,
         matches: data.matches,
+        actionUrl: data.actionUrl,
+        actionLabel: data.actionLabel,
       };
       setMessages((prev) => [...prev, botMsg]);
     } catch {
@@ -166,7 +190,10 @@ export default function Chatbot() {
         {
           id: `bot-err-${errSeq}`,
           sender: "bot",
-          text: "⚠️ Unable to reach the server. Please check your connection.",
+          text:
+            locale === "hi"
+              ? "सर्वर से संपर्क नहीं हो पा रहा है। कृपया अपना इंटरनेट कनेक्शन जांचें।"
+              : "Unable to reach the portal right now. Please check your connection.",
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -191,25 +218,36 @@ export default function Chatbot() {
     }
   };
 
+  const handleReset = () => {
+    setMessages([
+      {
+        ...WELCOME_MSG,
+        timestamp: new Date().toISOString(),
+      },
+    ]);
+    setInput("");
+  };
+
   const prompts = locale === "hi" ? QUICK_PROMPTS_HI : QUICK_PROMPTS_EN;
 
   return (
     <div className="print:hidden">
       {open && (
         <div
-          className="chat-enter fixed bottom-24 right-4 sm:right-6 z-50 flex h-[540px] w-[calc(100vw-2rem)] sm:w-[410px] flex-col rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-hidden"
+          className="chat-enter fixed bottom-24 right-4 z-50 flex h-[560px] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#DFD5C7] bg-[#FAF7F2] shadow-2xl sm:right-6 sm:w-[420px]"
           role="dialog"
-          aria-label="Land Assistant Chat"
+          aria-label="Bhoomi Sahayak Assistant"
         >
-          <div className="flex items-center justify-between bg-[#0E3150] px-4 py-3.5 text-white">
+          {/* Header */}
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#0E3150] to-[#17466E] px-4 py-3.5 text-white">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white/10 ring-1 ring-white/20">
-                <Bot className="h-4 w-4 text-amber-300" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/12 ring-1 ring-white/25">
+                <Bot className="h-4.5 w-4.5 text-amber-300" />
               </div>
               <div>
                 <h3 className="text-sm font-bold leading-tight">{t("chatTitle")}</h3>
-                <p className="flex items-center gap-1.5 text-[11px] text-slate-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   {t("chatSubtitle")}
                 </p>
               </div>
@@ -217,8 +255,17 @@ export default function Chatbot() {
             <div className="flex items-center gap-1">
               <button
                 type="button"
+                onClick={handleReset}
+                title={locale === "hi" ? "नई बातचीत शुरू करें" : "Reset conversation"}
+                aria-label="Reset chat"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-200 transition-colors hover:bg-white/15 hover:text-white"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setOpen(false)}
-                className="cursor-pointer rounded-lg p-1.5 text-navy-300 hover:bg-white/10 hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-200 transition-colors hover:bg-white/15 hover:text-white"
                 aria-label="Minimize chat"
               >
                 <Minus className="h-4 w-4" />
@@ -226,7 +273,7 @@ export default function Chatbot() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="cursor-pointer rounded-lg p-1.5 text-navy-300 hover:bg-white/10 hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-200 transition-colors hover:bg-white/15 hover:text-white"
                 aria-label="Close chat"
               >
                 <X className="h-4 w-4" />
@@ -234,20 +281,28 @@ export default function Chatbot() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E5DDD3] bg-[#FAF6F0] px-3 py-2">
-            {prompts.map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => sendMessage(q)}
-                className="cursor-pointer rounded-full border border-[#DFD5C7] bg-white px-2.5 py-1 text-[11px] font-medium text-[#723814] transition-colors hover:bg-[#F3EAE0]"
-              >
-                {q}
-              </button>
-            ))}
+          {/* Starter Q&A Chips */}
+          <div className="border-b border-[#E5DDD3] bg-white px-3.5 py-2.5">
+            <div className="mb-1.5 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8B4513]">
+              <Sparkles className="h-3 w-3" />
+              <span>{locale === "hi" ? "त्वरित प्रश्न" : "Quick Questions"}</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {prompts.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => sendMessage(q)}
+                  className="cursor-pointer rounded-full border border-[#DFD5C7] bg-[#FAF6F0] px-2.5 py-1 text-[11px] font-semibold text-[#723814] transition-colors hover:border-[#8B4513]/50 hover:bg-[#EFE4D6]"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto bg-white px-4 py-4">
+          {/* Messages */}
+          <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto bg-[#FCFBF9] px-4 py-4">
             {messages.map((msg) => {
               const isBot = msg.sender === "bot";
               const displayText = msg.id === "welcome" ? t("chatWelcome") : msg.text;
@@ -257,30 +312,30 @@ export default function Chatbot() {
                   className={`flex gap-2.5 ${isBot ? "flex-row" : "flex-row-reverse"}`}
                 >
                   {isBot && (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E5DDD3] bg-[#FAF6F0]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DFD5C7] bg-[#FAF6F0]">
                       <Bot className="h-4 w-4 text-[#8B4513]" />
                     </div>
                   )}
                   <div
-                    className={`max-w-[85%] rounded-lg px-3.5 py-2.5 ${
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-2xs ${
                       isBot
-                        ? "border border-[#E5DDD3] bg-[#FAF7F2] text-stone-800"
-                        : "bg-[#8B4513] text-white"
+                        ? "rounded-tl-sm border border-[#E5DDD3] bg-white text-stone-800"
+                        : "rounded-tr-sm bg-[#8B4513] text-white"
                     }`}
                   >
-                    <p className="whitespace-pre-wrap text-xs leading-relaxed sm:text-sm">
+                    <p className="whitespace-pre-wrap text-xs leading-relaxed sm:text-[13px]">
                       {displayText}
                     </p>
 
                     {isBot && msg.matches && msg.matches.length > 0 && (
-                      <div className="mt-2.5 space-y-1.5 border-t border-[#E5DDD3] pt-2">
+                      <div className="mt-2.5 space-y-1.5 border-t border-[#EFE8DF] pt-2">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
                           {t("chatRankedHeader")}
                         </p>
                         {msg.matches.map((m) => (
                           <div
                             key={m.polygon_id}
-                            className="flex items-center justify-between gap-2 rounded border border-[#E5DDD3] bg-white px-2.5 py-1.5 text-[10px]"
+                            className="flex items-center justify-between gap-2 rounded-lg border border-[#E5DDD3] bg-[#FAF7F2] px-2.5 py-1.5 text-[11px]"
                           >
                             <div className="min-w-0">
                               <button
@@ -288,31 +343,56 @@ export default function Chatbot() {
                                 onClick={() => {
                                   setOpen(false);
                                   router.push(
-                                    `/map-view?parcel=${encodeURIComponent(
-                                      m.polygon_id
-                                    )}`
+                                    `/map-view?parcel=${encodeURIComponent(m.polygon_id)}`
                                   );
                                 }}
                                 className="inline-flex cursor-pointer items-center gap-1 font-mono font-bold text-[#0E3150] hover:text-[#8B4513] hover:underline"
                               >
-                                <MapPin className="h-2.5 w-2.5 text-[#8B4513]" />
+                                <MapPin className="h-3 w-3 text-[#8B4513]" />
                                 {m.polygon_id}
                               </button>
-                              <p className="truncate text-[9px] text-stone-500">
-                                {m.reasons.join(" + ")}
-                              </p>
+                              {m.reasons.length > 0 && (
+                                <p className="truncate text-[10px] text-stone-500">
+                                  {m.reasons.join(" · ")}
+                                </p>
+                              )}
                             </div>
-                            <span className="shrink-0 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono font-bold text-[#15803D]">
-                              {m.score}
-                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpen(false);
+                                router.push(
+                                  `/map-view?parcel=${encodeURIComponent(m.polygon_id)}`
+                                );
+                              }}
+                              className="shrink-0 cursor-pointer rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-[#8B4513] ring-1 ring-[#DFD5C7] hover:bg-[#8B4513] hover:text-white"
+                            >
+                              {locale === "hi" ? "मानचित्र" : "Open"}
+                            </button>
                           </div>
                         ))}
                       </div>
                     )}
 
+                    {isBot && msg.actionUrl && msg.actionLabel && (
+                      <div className="mt-2.5 border-t border-[#EFE8DF] pt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpen(false);
+                            router.push(msg.actionUrl!);
+                          }}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0E3150] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#16426B]"
+                        >
+                          <span>{msg.actionLabel}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+
                     <p
-                      className={`mt-1 text-[10px] ${
-                        isBot ? "text-stone-400" : "text-amber-100"
+                      className={`mt-1.5 text-[10px] ${
+                        isBot ? "text-stone-400" : "text-amber-100/90"
                       }`}
                     >
                       {new Date(msg.timestamp).toLocaleTimeString("en-IN", {
@@ -327,14 +407,14 @@ export default function Chatbot() {
 
             {loading && (
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E5DDD3] bg-[#FAF6F0]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DFD5C7] bg-[#FAF6F0]">
                   <Bot className="h-4 w-4 text-[#8B4513]" />
                 </div>
-                <div className="rounded-lg border border-[#E5DDD3] bg-[#FAF7F2] px-4 py-3">
+                <div className="rounded-2xl rounded-tl-sm border border-[#E5DDD3] bg-white px-4 py-3">
                   <div className="flex items-center gap-1">
-                    <span className="typing-dot h-2 w-2 rounded-full bg-[#8B4513]/60" />
-                    <span className="typing-dot h-2 w-2 rounded-full bg-[#8B4513]/60" />
-                    <span className="typing-dot h-2 w-2 rounded-full bg-[#8B4513]/60" />
+                    <span className="typing-dot h-2 w-2 rounded-full bg-[#8B4513]/70" />
+                    <span className="typing-dot h-2 w-2 rounded-full bg-[#8B4513]/70" />
+                    <span className="typing-dot h-2 w-2 rounded-full bg-[#8B4513]/70" />
                   </div>
                 </div>
               </div>
@@ -342,6 +422,7 @@ export default function Chatbot() {
             <div ref={bottomRef} />
           </div>
 
+          {/* Input Bar */}
           <div className="border-t border-[#E5DDD3] bg-white px-3.5 py-3">
             <div className="flex items-center gap-2">
               <input
@@ -358,14 +439,14 @@ export default function Chatbot() {
                 placeholder={t("chatPlaceholder")}
                 disabled={loading}
                 aria-label="Chat message input"
-                className="flex-1 rounded-md border border-[#D6CEC2] bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 outline-none focus:border-[#8B4513] focus:bg-white"
+                className="flex-1 rounded-xl border border-[#D6CEC2] bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 outline-none focus:border-[#8B4513] focus:bg-white"
               />
               {voiceSupported && (
                 <button
                   type="button"
                   onClick={toggleVoice}
                   aria-label={listening ? "Stop listening" : "Start voice input"}
-                  className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors ${
+                  className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-colors ${
                     listening
                       ? "border-red-200 bg-red-100 text-red-600 hover:bg-red-200"
                       : "border-[#DFD5C7] bg-[#FAF6F0] text-[#723814] hover:bg-[#F3EAE0]"
@@ -383,7 +464,7 @@ export default function Chatbot() {
                 onClick={() => sendMessage()}
                 disabled={!input.trim() || loading}
                 aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md bg-[#8B4513] text-white transition-colors hover:bg-[#723814] disabled:cursor-not-allowed disabled:bg-stone-300"
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#8B4513] text-white transition-colors hover:bg-[#723814] disabled:cursor-not-allowed disabled:bg-stone-300"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -395,19 +476,27 @@ export default function Chatbot() {
         </div>
       )}
 
+      {/* Floating Toggle Button */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close chat assistant" : "Open chat assistant"}
         aria-expanded={open}
-        className={`fixed bottom-6 right-6 z-50 flex h-13 w-13 cursor-pointer items-center justify-center rounded-full shadow-lg transition-colors ${
-          open ? "bg-stone-800 text-white" : "bg-[#8B4513] text-white hover:bg-[#723814]"
+        className={`fixed bottom-6 right-6 z-50 flex cursor-pointer items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold shadow-xl transition-all hover:scale-[1.03] ${
+          open
+            ? "bg-[#0E3150] text-white"
+            : "bg-[#8B4513] text-white hover:bg-[#723814]"
         }`}
       >
         {open ? (
           <X className="h-5 w-5" />
         ) : (
-          <MessageCircle className="h-6 w-6" />
+          <>
+            <MessageCircle className="h-5 w-5" />
+            <span className="hidden sm:inline">
+              {locale === "hi" ? "भूमि सहायक" : "Bhoomi Sahayak"}
+            </span>
+          </>
         )}
       </button>
     </div>

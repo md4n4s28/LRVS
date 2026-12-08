@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { CheckCircle, Landmark, Printer, ShieldCheck, X } from "lucide-react";
+import { CheckCircle, Printer, ShieldCheck, X } from "lucide-react";
 import ParcelMiniShape from "@/components/ParcelMiniShape";
 import { computeAreaHectares, computeAreaSqMeters, sha256Hex } from "@/lib/wkt";
 import type { PolygonRecord } from "@/types/polygon";
@@ -61,8 +61,13 @@ export default function DigitalPassbookModal({
     >
       <div className="custom-scrollbar relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[#E5DDD3] bg-white shadow-2xl print:max-h-none print:max-w-none print:rounded-none print:border-0 print:shadow-none">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E5DDD3] bg-[#FAF7F2] px-6 py-4 print:hidden">
-          <div className="flex items-center gap-2">
-            <Landmark className="h-5 w-5 text-[#8B4513]" />
+          <div className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo.jpg"
+              alt="Portal Logo"
+              className="h-7 w-7 rounded object-contain"
+            />
             <h2 className="text-base font-bold text-[#1A1A1A]">
               Digital Khatauni / Land Passbook
             </h2>
@@ -98,15 +103,20 @@ export default function DigitalPassbookModal({
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5DDD3] bg-[#0E3150] px-6 py-4 text-white">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white/10 ring-1 ring-white/20">
-                  <Landmark className="h-6 w-6 text-amber-300" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white p-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/logo.jpg"
+                    alt="Bhoomi Abhilekh Seal"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <p className="text-sm font-bold tracking-wide">
-                    भूमि अभिलेख डिजिटल पासबुक
+                    भूमि अभिलेख | BHOOMI ABHILEKH
                   </p>
                   <p className="text-xs text-slate-200">
-                    Digital Land Verification Passbook • Government of India
+                    Digital Khatauni Land Passbook
                   </p>
                 </div>
               </div>
@@ -134,7 +144,7 @@ export default function DigitalPassbookModal({
                     </span>
                   )}
                   <span className="font-mono text-xs text-gray-500">
-                    Bhoomi ID: <strong>{polygon.bho_id || "—"}</strong>
+                    Bhoomi ID: <strong>{polygon.bho_id || "-"}</strong>
                   </span>
                 </div>
 
@@ -160,25 +170,25 @@ export default function DigitalPassbookModal({
                   <div className="grid grid-cols-4 gap-2 text-center">
                     <div className="rounded bg-white p-2 border border-[#E5DDD3]">
                       <p className="text-xs font-bold tabular-nums text-[#0E3150]">
-                        {areaHa > 0 ? areaHa.toFixed(3) : "—"}
+                        {areaHa > 0 ? areaHa.toFixed(3) : "-"}
                       </p>
                       <p className="text-[10px] text-stone-500">Hectare</p>
                     </div>
                     <div className="rounded bg-white p-2 border border-[#E5DDD3]">
                       <p className="text-xs font-bold tabular-nums text-[#0E3150]">
-                        {areaBigha > 0 ? areaBigha.toFixed(2) : "—"}
+                        {areaBigha > 0 ? areaBigha.toFixed(2) : "-"}
                       </p>
                       <p className="text-[10px] text-stone-500">Bigha (Std)</p>
                     </div>
                     <div className="rounded bg-white p-2 border border-[#E5DDD3]">
                       <p className="text-xs font-bold tabular-nums text-[#0E3150]">
-                        {areaAcres > 0 ? areaAcres.toFixed(2) : "—"}
+                        {areaAcres > 0 ? areaAcres.toFixed(2) : "-"}
                       </p>
                       <p className="text-[10px] text-stone-500">Acres</p>
                     </div>
                     <div className="rounded bg-white p-2 border border-[#E5DDD3]">
                       <p className="text-xs font-bold tabular-nums text-[#0E3150]">
-                        {areaSqM > 0 ? Math.round(areaSqM).toLocaleString() : "—"}
+                        {areaSqM > 0 ? Math.round(areaSqM).toLocaleString() : "-"}
                       </p>
                       <p className="text-[10px] text-stone-500">Sq. m</p>
                     </div>
@@ -186,8 +196,8 @@ export default function DigitalPassbookModal({
                 </div>
 
                 <div className="text-xs text-gray-600 font-mono">
-                  Centroid GPS: {polygon.centroid_y?.toFixed(6) ?? "—"},{" "}
-                  {polygon.centroid_x?.toFixed(6) ?? "—"}
+                  Centroid GPS: {polygon.centroid_y?.toFixed(6) ?? "-"},{" "}
+                  {polygon.centroid_x?.toFixed(6) ?? "-"}
                 </div>
               </div>
 

@@ -86,15 +86,27 @@ export default function Footer() {
           <div className="bg-white/90" />
           <div className="bg-[#15803D]" />
         </div>
-        <div className="mx-auto max-w-7xl px-4 py-11 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1440px] px-5 py-11 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <p className="text-sm font-bold text-white">
-                भूमि अभिलेख सत्यापन प्रणाली
-              </p>
-              <p className="mt-0.5 text-xs font-medium text-amber-300">
-                Land Record Verification System
-              </p>
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white p-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/logo.jpg"
+                    alt="Bhoomi Abhilekh Logo"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <div>
+                  <p className="text-sm font-bold tracking-wide text-white">
+                    BHOOMI ABHILEKH
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-amber-300">
+                    भूमि अभिलेख
+                  </p>
+                </div>
+              </div>
               <p className="mt-3 text-xs leading-relaxed text-slate-300">
                 {t("footerTagline")}
               </p>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Activity, CheckCircle2, Cpu, Leaf, Satellite, X } from "lucide-react";
@@ -158,8 +158,8 @@ export default function AiSatelliteScanModal({
                 </div>
                 <h3 className="text-xl font-bold text-white">Scan Complete</h3>
                 <p className="mt-1 font-mono text-xs text-gray-400">
-                  LAT: {polygon.centroid_y?.toFixed(4) ?? "—"} | LNG:{" "}
-                  {polygon.centroid_x?.toFixed(4) ?? "—"}
+                  LAT: {polygon.centroid_y?.toFixed(4) ?? "-"} | LNG:{" "}
+                  {polygon.centroid_x?.toFixed(4) ?? "-"}
                 </p>
               </div>
 

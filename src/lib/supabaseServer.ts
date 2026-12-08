@@ -150,6 +150,7 @@ async function fetchFromNode(
     const res = await fetch(`${node.url}${path}`, {
       headers: getSupabaseHeaders(extraHeaders),
       cache: "no-store",
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!res.ok) {

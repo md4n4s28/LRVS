@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle, Printer, Scale, X } from "lucide-react";
@@ -135,7 +135,7 @@ export default function ConflictReportModal({
                   <div>
                     <dt className="text-xs text-gray-500">Bhoomi ID</dt>
                     <dd className="font-mono text-xs font-medium text-gray-800">
-                      {p.bho_id || "—"}
+                      {p.bho_id || "-"}
                     </dd>
                   </div>
                   <div>

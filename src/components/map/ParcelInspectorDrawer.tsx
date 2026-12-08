@@ -97,8 +97,8 @@ export default function ParcelInspectorDrawer({
         setWeather({
           loading: false,
           error: false,
-          temp: wx.temp ?? "—",
-          wind: wx.wind ?? "—",
+          temp: wx.temp ?? "-",
+          wind: wx.wind ?? "-",
           soil: wx.soil ?? "N/A",
           cropHint: wx.cropHint ?? "Suitable for Wheat",
         });
@@ -145,15 +145,15 @@ export default function ParcelInspectorDrawer({
 
   return (
     <>
-      <div className="absolute right-4 top-20 bottom-12 z-20 flex w-[calc(100vw-2rem)] max-w-[365px] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white/95 shadow-2xl backdrop-blur-md">
-        {/* Header with mini boundary silhouette */}
-        <div className="flex items-start justify-between gap-2 border-b border-gray-100 bg-navy-900 px-4 py-3.5 text-white">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="absolute right-4 top-20 bottom-12 z-20 flex w-[calc(100vw-2rem)] max-w-[365px] flex-col overflow-hidden rounded-2xl border border-[#DFD5C7] bg-[#FFFDF9]/96 shadow-2xl backdrop-blur-md">
+        {/* Header harmonized with Website Navy/Brown Theme */}
+        <div className="flex items-start justify-between gap-2 border-b border-[#E5DDD3] bg-gradient-to-r from-[#0E3150] to-[#17466E] px-4 py-3.5 text-white">
+          <div className="flex min-w-0 items-center gap-3">
             <ParcelMiniShape
               wkt={polygon.geometry_wkt}
               verified={Boolean(polygon.ground_truth)}
               size={44}
-              className="border-white/20 bg-white/10"
+              className="border-white/25 bg-white/12"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -161,18 +161,18 @@ export default function ParcelInspectorDrawer({
                   {polygon.polygon_id}
                 </span>
                 {polygon.ground_truth ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gov-green-500/20 px-2 py-0.5 text-[10px] font-bold text-gov-green-400 ring-1 ring-gov-green-400/30">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/18 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-white/30">
                     <CheckCircle className="h-3 w-3" />
                     {t("verified")}
                   </span>
                 ) : (
-                  <span className="inline-flex shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300 ring-1 ring-amber-400/30">
+                  <span className="inline-flex shrink-0 rounded-full bg-[#8B4513]/85 px-2 py-0.5 text-[10px] font-bold text-amber-100 ring-1 ring-amber-300/35">
                     {t("pending")}
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 font-mono text-[11px] text-navy-300">
-                Bhoomi ID: {polygon.bho_id || "—"}
+              <p className="mt-0.5 font-mono text-[11px] text-slate-200">
+                Bhoomi ID: {polygon.bho_id || "-"}
               </p>
             </div>
           </div>
@@ -180,69 +180,69 @@ export default function ParcelInspectorDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close inspector"
-            className="cursor-pointer rounded-lg p-1 text-navy-300 hover:bg-white/10 hover:text-white"
+            className="cursor-pointer rounded-lg p-1 text-slate-200 transition-colors hover:bg-white/15 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="custom-scrollbar flex-1 space-y-3.5 overflow-y-auto p-4">
+        {/* Scrollable Body in Warm Cream & Terracotta Palette */}
+        <div className="custom-scrollbar flex-1 space-y-3.5 overflow-y-auto bg-[#FAF7F2]/75 p-4">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-              <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                <User className="h-3 w-3" />
+            <div className="rounded-xl border border-[#E5DDD3] bg-white p-3">
+              <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#723814]">
+                <User className="h-3 w-3 text-[#8B4513]" />
                 {t("inspectorOwner")}
               </p>
-              <p className="mt-1 truncate text-xs font-bold text-gray-900">
+              <p className="mt-1 truncate text-xs font-bold text-[#1A1A1A]">
                 {polygon.owner_name || t("unassigned")}
               </p>
             </div>
-            <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-              <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                <Wheat className="h-3 w-3 text-amber-500" />
+            <div className="rounded-xl border border-[#E5DDD3] bg-white p-3">
+              <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#723814]">
+                <Wheat className="h-3 w-3 text-[#8B4513]" />
                 {t("inspectorCrop")}
               </p>
-              <p className="mt-1 truncate text-xs font-bold capitalize text-gray-900">
+              <p className="mt-1 truncate text-xs font-bold capitalize text-[#1A1A1A]">
                 {polygon.crop_type || polygon.field_label || "Unassigned"}
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+          <div className="rounded-xl border border-[#E5DDD3] bg-white p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#723814]">
               {t("inspectorAreaTitle")}
             </p>
             <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
-              <div className="rounded-lg bg-navy-50/70 p-2">
-                <p className="text-xs font-bold tabular-nums text-navy-900">
-                  {areaHa > 0 ? areaHa.toFixed(2) : "—"}
+              <div className="rounded-lg border border-[#EFE8DF] bg-[#FAF6F0] p-2">
+                <p className="text-xs font-bold tabular-nums text-[#0E3150]">
+                  {areaHa > 0 ? areaHa.toFixed(2) : "-"}
                 </p>
-                <p className="text-[9px] text-navy-600">Hectare</p>
+                <p className="text-[9px] font-medium text-[#723814]">Hectare</p>
               </div>
-              <div className="rounded-lg bg-navy-50/70 p-2">
-                <p className="text-xs font-bold tabular-nums text-navy-900">
-                  {areaBigha > 0 ? areaBigha.toFixed(2) : "—"}
+              <div className="rounded-lg border border-[#EFE8DF] bg-[#FAF6F0] p-2">
+                <p className="text-xs font-bold tabular-nums text-[#0E3150]">
+                  {areaBigha > 0 ? areaBigha.toFixed(2) : "-"}
                 </p>
-                <p className="text-[9px] text-navy-600">Bigha</p>
+                <p className="text-[9px] font-medium text-[#723814]">Bigha</p>
               </div>
-              <div className="rounded-lg bg-navy-50/70 p-2">
-                <p className="text-xs font-bold tabular-nums text-navy-900">
-                  {areaAcres > 0 ? areaAcres.toFixed(2) : "—"}
+              <div className="rounded-lg border border-[#EFE8DF] bg-[#FAF6F0] p-2">
+                <p className="text-xs font-bold tabular-nums text-[#0E3150]">
+                  {areaAcres > 0 ? areaAcres.toFixed(2) : "-"}
                 </p>
-                <p className="text-[9px] text-navy-600">Acres</p>
+                <p className="text-[9px] font-medium text-[#723814]">Acres</p>
               </div>
-              <div className="rounded-lg bg-navy-50/70 p-2">
-                <p className="text-xs font-bold tabular-nums text-navy-900">
-                  {areaSqM > 0 ? Math.round(areaSqM).toLocaleString() : "—"}
+              <div className="rounded-lg border border-[#EFE8DF] bg-[#FAF6F0] p-2">
+                <p className="text-xs font-bold tabular-nums text-[#0E3150]">
+                  {areaSqM > 0 ? Math.round(areaSqM).toLocaleString() : "-"}
                 </p>
-                <p className="text-[9px] text-navy-600">Sq. m</p>
+                <p className="text-[9px] font-medium text-[#723814]">Sq. m</p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white p-3">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+          <div className="rounded-xl border border-[#E5DDD3] bg-white p-3">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#723814]">
               {t("inspectorConfidenceTitle")}
             </p>
             <div className="space-y-2">
@@ -250,23 +250,23 @@ export default function ParcelInspectorDrawer({
                 const pct = typeof val === "number" ? Math.round(val * 100) : null;
                 return (
                   <div key={label} className="flex items-center gap-2 text-xs">
-                    <span className="w-12 text-[11px] font-medium text-gray-500">
+                    <span className="w-12 text-[11px] font-medium text-stone-600">
                       {label}
                     </span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EDE3D6]">
                       <div
                         className={`h-full rounded-full ${
                           pct && pct >= 60
-                            ? "bg-gov-green-500"
+                            ? "bg-[#0E3150]"
                             : pct && pct >= 45
-                            ? "bg-amber-400"
-                            : "bg-gray-300"
+                              ? "bg-[#8B4513]"
+                              : "bg-[#C7A687]"
                         }`}
                         style={{ width: `${pct ?? 0}%` }}
                       />
                     </div>
-                    <span className="w-9 text-right font-mono text-[11px] font-semibold text-gray-700">
-                      {pct !== null ? `${pct}%` : "—"}
+                    <span className="w-9 text-right font-mono text-[11px] font-semibold text-[#1A1A1A]">
+                      {pct !== null ? `${pct}%` : "-"}
                     </span>
                   </div>
                 );
@@ -274,20 +274,20 @@ export default function ParcelInspectorDrawer({
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+          <div className="rounded-xl border border-[#E5DDD3] bg-[#FAF6F0] p-3">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1 text-[11px] font-bold text-gray-700">
-                <MapPin className="h-3.5 w-3.5 text-navy-600" />
+              <span className="flex items-center gap-1 text-[11px] font-bold text-[#723814]">
+                <MapPin className="h-3.5 w-3.5 text-[#8B4513]" />
                 {t("inspectorGpsTitle")}
               </span>
               <button
                 type="button"
                 onClick={handleCopyCoords}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-gray-600 hover:bg-gray-100"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#DFD5C7] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#723814] hover:bg-[#F5EDE3]"
               >
                 {copiedCoords ? (
                   <>
-                    <Check className="h-3 w-3 text-green-600" />
+                    <Check className="h-3 w-3 text-[#8B4513]" />
                     Copied
                   </>
                 ) : (
@@ -298,16 +298,16 @@ export default function ParcelInspectorDrawer({
                 )}
               </button>
             </div>
-            <p className="mt-1.5 font-mono text-[11px] text-gray-600">
-              {lat != null ? lat.toFixed(6) : "—"},{" "}
-              {lng != null ? lng.toFixed(6) : "—"}
+            <p className="mt-1.5 font-mono text-[11px] text-stone-700">
+              {lat != null ? lat.toFixed(6) : "-"},{" "}
+              {lng != null ? lng.toFixed(6) : "-"}
             </p>
             {polygon.google_maps_url && (
               <a
                 href={polygon.google_maps_url}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-navy-600 hover:text-navy-800"
+                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#0E3150] hover:text-[#8B4513]"
               >
                 <ExternalLink className="h-3 w-3" />
                 Open in Google Maps
@@ -315,30 +315,30 @@ export default function ParcelInspectorDrawer({
             )}
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white p-3">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+          <div className="rounded-xl border border-[#E5DDD3] bg-white p-3">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#723814]">
               {t("inspectorWeatherTitle")}
             </p>
             {weather.loading ? (
-              <p className="text-xs text-gray-400">Fetching live telemetry...</p>
+              <p className="text-xs text-stone-400">Fetching live telemetry...</p>
             ) : weather.error ? (
-              <p className="text-xs text-red-500">Weather telemetry unavailable</p>
+              <p className="text-xs text-red-600">Weather telemetry unavailable</p>
             ) : (
-              <div className="grid grid-cols-2 gap-2 text-xs text-gray-700">
-                <div className="flex items-center gap-1.5 rounded-lg bg-gray-50 p-2">
-                  <Thermometer className="h-3.5 w-3.5 text-orange-500" />
+              <div className="grid grid-cols-2 gap-2 text-xs text-stone-800">
+                <div className="flex items-center gap-1.5 rounded-lg border border-[#EFE8DF] bg-[#FAF6F0] p-2">
+                  <Thermometer className="h-3.5 w-3.5 text-[#8B4513]" />
                   <span>{weather.temp}°C</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-gray-50 p-2">
-                  <Wind className="h-3.5 w-3.5 text-sky-500" />
+                <div className="flex items-center gap-1.5 rounded-lg border border-[#EFE8DF] bg-[#FAF6F0] p-2">
+                  <Wind className="h-3.5 w-3.5 text-[#0E3150]" />
                   <span>{weather.wind} km/h</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-gray-50 p-2">
-                  <Droplets className="h-3.5 w-3.5 text-blue-500" />
+                <div className="flex items-center gap-1.5 rounded-lg border border-[#EFE8DF] bg-[#FAF6F0] p-2">
+                  <Droplets className="h-3.5 w-3.5 text-[#0E3150]" />
                   <span>Soil: {weather.soil}</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-gov-green-50 p-2 font-medium text-gov-green-700">
-                  <Wheat className="h-3.5 w-3.5" />
+                <div className="flex items-center gap-1.5 rounded-lg border border-[#DFD5C7] bg-[#F5EDE3] p-2 font-semibold text-[#723814]">
+                  <Wheat className="h-3.5 w-3.5 text-[#8B4513]" />
                   <span className="truncate">{weather.cropHint}</span>
                 </div>
               </div>
@@ -346,21 +346,21 @@ export default function ParcelInspectorDrawer({
           </div>
 
           {polygon.ground_truth && (
-            <div className="rounded-xl border border-green-200 bg-green-50/70 p-3">
+            <div className="rounded-xl border border-[#C9D8E6] bg-[#EEF4F9] p-3">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1 text-[11px] font-bold text-green-700">
-                  <ShieldCheck className="h-3.5 w-3.5" />
+                <span className="flex items-center gap-1 text-[11px] font-bold text-[#0E3150]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#8B4513]" />
                   {t("inspectorCertTitle")}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyHash}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-green-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-green-700 hover:bg-green-100"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#C9D8E6] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#0E3150] hover:bg-[#FAF6F0]"
                 >
                   {copiedHash ? "Copied" : "Copy"}
                 </button>
               </div>
-              <p className="mt-1 break-all font-mono text-[10px] text-gray-600">
+              <p className="mt-1 break-all font-mono text-[10px] text-stone-700">
                 {signature}
               </p>
             </div>
@@ -373,7 +373,7 @@ export default function ParcelInspectorDrawer({
             <button
               type="button"
               onClick={() => onRunAiScan(polygon)}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#0E3150] px-3 py-2.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#16426B]"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0E3150] px-3 py-2.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#16426B]"
             >
               <Satellite className="h-3.5 w-3.5 text-amber-300" />
               {t("inspectorAiScan")}
@@ -381,7 +381,7 @@ export default function ParcelInspectorDrawer({
             <button
               type="button"
               onClick={() => setPassbookOpen(true)}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#8B4513] px-3 py-2.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#723814]"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#8B4513] px-3 py-2.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#723814]"
             >
               <FileBadge2 className="h-3.5 w-3.5" />
               {t("passbookBtn")}
@@ -391,7 +391,7 @@ export default function ParcelInspectorDrawer({
             <button
               type="button"
               onClick={() => onStartDisputeWith(polygon)}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#D6CEC2] bg-white px-3 py-2 text-[11px] font-semibold text-stone-700 hover:bg-[#F3EAE0]"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D6CEC2] bg-white px-3 py-2 text-[11px] font-semibold text-stone-700 hover:bg-[#F3EAE0]"
             >
               <Scale className="h-3.5 w-3.5 text-red-600" />
               {t("inspectorCheckOverlap")}
@@ -399,7 +399,7 @@ export default function ParcelInspectorDrawer({
             <button
               type="button"
               onClick={handleDownloadParcelJson}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#D6CEC2] bg-white px-3 py-2 text-[11px] font-semibold text-stone-700 hover:bg-[#F3EAE0]"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D6CEC2] bg-white px-3 py-2 text-[11px] font-semibold text-stone-700 hover:bg-[#F3EAE0]"
             >
               <Download className="h-3.5 w-3.5 text-[#8B4513]" />
               Export JSON

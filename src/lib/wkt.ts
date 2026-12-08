@@ -1,4 +1,4 @@
-import area from "@turf/area";
+﻿import area from "@turf/area";
 import { featureCollection, polygon as turfPolygon } from "@turf/helpers";
 import intersect from "@turf/intersect";
 import type { Feature, FeatureCollection, Polygon } from "geojson";
@@ -103,8 +103,8 @@ export function buildGeoJsonCollection(
       properties: {
         polygon_id: poly.polygon_id,
         owner_name: poly.owner_name || "Not Assigned",
-        bho_id: poly.bho_id || "—",
-        field_label: poly.field_label || "—",
+        bho_id: poly.bho_id || "-",
+        field_label: poly.field_label || "-",
         crop_type: poly.crop_type || "Not Assigned",
         ground_truth: Boolean(poly.ground_truth),
         confidence_mean: poly.confidence_mean ?? null,

@@ -304,8 +304,8 @@ export default function BhoomiMap({
           properties: {
             polygon_id: poly.polygon_id,
             owner_name: poly.owner_name || "Not Assigned",
-            bho_id: poly.bho_id || "—",
-            field_label: poly.field_label || "—",
+            bho_id: poly.bho_id || "-",
+            field_label: poly.field_label || "-",
             crop_type: poly.crop_type || "Not Assigned",
             ground_truth: Boolean(poly.ground_truth),
             confidence_mean: poly.confidence_mean ?? null,
@@ -1091,9 +1091,9 @@ export default function BhoomiMap({
                 }
               }}
               title="Fetch polygons inside current map screen"
-              className="flex cursor-pointer items-center gap-1 rounded-md border border-[#DFD5C7] bg-white/95 px-2.5 py-2 text-[11px] font-semibold text-[#15803D] shadow-md transition-colors hover:bg-[#F0FDF4] disabled:opacity-50"
+              className="flex cursor-pointer items-center gap-1 rounded-md border border-[#DFD5C7] bg-white/95 px-2.5 py-2 text-[11px] font-semibold text-[#0E3150] shadow-md transition-colors hover:bg-[#FAF6F0] disabled:opacity-50"
             >
-              <Radar className={`h-3.5 w-3.5 ${scanningViewport ? "animate-spin" : ""}`} />
+              <Radar className={`h-3.5 w-3.5 text-[#8B4513] ${scanningViewport ? "animate-spin" : ""}`} />
               {scanningViewport ? "Scanning..." : "Scan Area"}
             </button>
           )}
@@ -1171,13 +1171,22 @@ export default function BhoomiMap({
               {t("disputeActive")}
             </p>
             <p className="mt-1 text-xs text-gray-600">
-              Select {2 - disputeSelection.length} more polygon(s) on the map to
-              analyze overlap.
+              Click {2 - disputeSelection.length} parcel polygon(s) on the map to
+              inspect boundary overlap and shared area.
             </p>
             {disputeSelection.length === 1 && (
               <p className="mt-1.5 font-mono text-[10px] font-semibold text-navy-700">
                 Party A: {disputeSelection[0].polygon_id}
               </p>
+            )}
+            {polygons.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => setDisputeSelection([polygons[0], polygons[1]])}
+                className="mt-2.5 w-full cursor-pointer rounded-lg bg-[#8B4513] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#723814]"
+              >
+                Compare 2 Sample Adjacent Plots
+              </button>
             )}
           </div>
         )}

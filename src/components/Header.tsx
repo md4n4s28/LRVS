@@ -7,29 +7,18 @@ import { Globe, Menu, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 
 /**
- * Geometric land survey & registry emblem matching official portal branding.
+ * Official Bhoomi Abhilekh agricultural wheat & contoured field emblem.
  */
 function PortalEmblem() {
   return (
-    <svg
-      width="40"
-      height="40"
-      viewBox="0 0 40 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <circle cx="20" cy="20" r="18.5" stroke="#8B4513" strokeWidth="1.5" fill="#FBF7F2" />
-      <circle cx="20" cy="20" r="14.5" stroke="#0E3150" strokeWidth="1" strokeDasharray="2 2" />
-      <polygon
-        points="20,9 29,16 26,29 14,29 11,16"
-        stroke="#0E3150"
-        strokeWidth="1.6"
-        fill="#F3EAE0"
-      />
-      <circle cx="20" cy="20" r="2.5" fill="#8B4513" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/images/logo.jpg"
+      alt="Bhoomi Abhilekh Portal Logo"
+      width={44}
+      height={44}
+      className="h-11 w-11 shrink-0 rounded-md object-contain mix-blend-multiply"
+    />
   );
 }
 
@@ -61,7 +50,7 @@ export default function Header() {
 
       {/* GIGW Accessibility & Utility Top Strip */}
       <div className="bg-[#0E3150] text-slate-100">
-        <div className="mx-auto flex min-h-8 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1 text-[11px] sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-8 max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 py-1 text-[11px] sm:px-8 lg:px-12">
           <span className="font-medium tracking-wide">
             {t("govDeptBar")}
           </span>
@@ -116,16 +105,16 @@ export default function Header() {
       </div>
 
       {/* Main Navigation Bar (Apuni Sarkar style underlined active links) */}
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <nav className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="flex h-16 items-center justify-between gap-6">
           <Link
             href="/"
             className="flex items-center gap-3 text-slate-900 no-underline"
-            aria-label="Land Record Verification — Home"
+            aria-label="Land Record Verification - Home"
           >
             <PortalEmblem />
             <div>
-              <p className="text-base font-bold leading-tight text-[#1A1A1A]">
+              <p className="text-base font-extrabold tracking-wide leading-tight text-[#1A1A1A]">
                 {t("brandTitle")}
               </p>
               <p className="text-[11px] font-medium text-[#723814]">
@@ -134,7 +123,7 @@ export default function Header() {
             </div>
           </Link>
 
-          <div className="hidden md:flex h-full items-stretch gap-7">
+          <div className="hidden md:flex h-full items-stretch gap-8">
             {navItems.map(({ href, label }) => {
               const active = pathname === href;
               return (
@@ -152,15 +141,6 @@ export default function Header() {
                 </Link>
               );
             })}
-
-            <div className="flex items-center">
-              <Link
-                href="/map-view?dispute=true"
-                className="rounded-md bg-[#8B4513] px-3.5 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-[#723814]"
-              >
-                {t("disputeVerifyBtn")}
-              </Link>
-            </div>
           </div>
 
           <button

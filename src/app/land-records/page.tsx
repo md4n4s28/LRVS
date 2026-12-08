@@ -119,7 +119,7 @@ function RecordDetailModal({
                 Land Record Details
               </h2>
               <p className="truncate font-mono text-xs text-navy-300">
-                {record.polygon_id} • Bhoomi: {record.bho_id || "—"}
+                {record.polygon_id} • Bhoomi: {record.bho_id || "-"}
               </p>
             </div>
           </div>
@@ -179,25 +179,25 @@ function RecordDetailModal({
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="rounded-xl bg-navy-50/70 p-2.5">
                 <p className="text-xs font-bold tabular-nums text-navy-900">
-                  {areaHa > 0 ? areaHa.toFixed(3) : "—"}
+                  {areaHa > 0 ? areaHa.toFixed(3) : "-"}
                 </p>
                 <p className="text-[10px] text-navy-600">Hectares</p>
               </div>
               <div className="rounded-xl bg-navy-50/70 p-2.5">
                 <p className="text-xs font-bold tabular-nums text-navy-900">
-                  {areaBigha > 0 ? areaBigha.toFixed(2) : "—"}
+                  {areaBigha > 0 ? areaBigha.toFixed(2) : "-"}
                 </p>
                 <p className="text-[10px] text-navy-600">Bigha</p>
               </div>
               <div className="rounded-xl bg-navy-50/70 p-2.5">
                 <p className="text-xs font-bold tabular-nums text-navy-900">
-                  {areaAcres > 0 ? areaAcres.toFixed(2) : "—"}
+                  {areaAcres > 0 ? areaAcres.toFixed(2) : "-"}
                 </p>
                 <p className="text-[10px] text-navy-600">Acres</p>
               </div>
               <div className="rounded-xl bg-navy-50/70 p-2.5">
                 <p className="text-xs font-bold tabular-nums text-navy-900">
-                  {areaSqM > 0 ? Math.round(areaSqM).toLocaleString() : "—"}
+                  {areaSqM > 0 ? Math.round(areaSqM).toLocaleString() : "-"}
                 </p>
                 <p className="text-[10px] text-navy-600">Sq. m</p>
               </div>
@@ -226,7 +226,7 @@ function RecordDetailModal({
                     />
                   </div>
                   <span className="w-10 text-right font-mono font-semibold text-gray-700">
-                    {pct !== null ? `${pct}%` : "—"}
+                    {pct !== null ? `${pct}%` : "-"}
                   </span>
                 </div>
               );
@@ -257,8 +257,8 @@ function RecordDetailModal({
               </button>
             </div>
             <p className="mt-1 font-mono text-xs text-gray-700">
-              Lat: {record.centroid_y?.toFixed(6) ?? "—"} | Lng:{" "}
-              {record.centroid_x?.toFixed(6) ?? "—"}
+              Lat: {record.centroid_y?.toFixed(6) ?? "-"} | Lng:{" "}
+              {record.centroid_x?.toFixed(6) ?? "-"}
             </p>
             {record.google_maps_url && (
               <a
@@ -502,7 +502,7 @@ function LandRecordsContent() {
     <div id="main-content" className="min-h-screen bg-[#FAF7F2] text-stone-900">
       {/* Warm Cream Institutional Registry Header matching Home Portal */}
       <div className="border-b border-[#E5DDD3] bg-[#FBF7F2]">
-        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 lg:px-12">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#DFD5C7] bg-white px-3 py-1 text-[11px] font-semibold text-[#723814]">
@@ -576,7 +576,7 @@ function LandRecordsContent() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 lg:px-12">
         {/* Search & Controls */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <SearchBar
@@ -798,7 +798,7 @@ function LandRecordsContent() {
                               {rec.polygon_id}
                             </p>
                             <p className="font-mono text-[11px] text-gray-400">
-                              {rec.bho_id || "—"}
+                              {rec.bho_id || "-"}
                             </p>
                           </div>
                         </div>
@@ -837,7 +837,7 @@ function LandRecordsContent() {
                         <div className="rounded border border-[#EFE8DF] bg-[#FAF7F2] p-2.5">
                           <span className="text-stone-500">{t("colConfidence")}</span>
                           <p className="mt-0.5 font-semibold tabular-nums text-stone-800">
-                            {confPct !== null ? `${confPct}%` : "—"}
+                            {confPct !== null ? `${confPct}%` : "-"}
                           </p>
                         </div>
                       </div>
@@ -935,7 +935,7 @@ function LandRecordsContent() {
                                   {rec.polygon_id}
                                 </p>
                                 <p className="font-mono text-xs text-gray-500">
-                                  {rec.bho_id || "—"}
+                                  {rec.bho_id || "-"}
                                 </p>
                               </div>
                             </div>
@@ -988,7 +988,7 @@ function LandRecordsContent() {
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-xs text-gray-400">—</span>
+                              <span className="text-xs text-gray-400">-</span>
                             )}
                           </td>
                           <td className="px-4 py-3.5">

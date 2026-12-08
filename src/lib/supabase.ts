@@ -34,6 +34,16 @@ export interface ViewportBounds {
 const queryCache = new Map<string, { value: PaginatedPolygonsResult; ts: number }>();
 const CLIENT_CACHE_TTL_MS = 30_000;
 
+async function fetchWithTimeout(url: string, timeoutMs = 12_000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function enrichPolygonAreas(records: PolygonRecord[], offset = 0): PolygonRecord[] {
   const firstWkt = records[0]?.geometry_wkt;
   if (
@@ -96,7 +106,7 @@ export async function fetchPolygonsPage(
   }
 
   if (typeof window !== "undefined") {
-    const res = await fetch(`/api/polygons?${params.toString()}`);
+    const res = await fetchWithTimeout(`/api/polygons?${params.toString()}`);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || `API error (${res.status})`);
@@ -134,7 +144,7 @@ export async function fetchPolygonsInBounds(
     north: bounds.north.toFixed(6),
   });
 
-  const res = await fetch(`/api/polygons?${params.toString()}`);
+  const res = await fetchWithTimeout(`/api/polygons?${params.toString()}`);
   if (!res.ok) {
     throw new Error(`Viewport fetch error (${res.status})`);
   }
@@ -143,7 +153,7 @@ export async function fetchPolygonsInBounds(
 }
 
 export async function fetchPortalStats(): Promise<PortalStats> {
-  const res = await fetch("/api/stats");
+  const res = await fetchWithTimeout("/api/stats");
   if (!res.ok) {
     throw new Error(`Stats fetch error (${res.status})`);
   }

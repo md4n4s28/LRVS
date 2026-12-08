@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import Header from "@/components/Header";
@@ -6,17 +7,20 @@ import Footer from "@/components/Footer";
 import Chatbot from "@/components/Chatbot";
 
 export const metadata: Metadata = {
-  title: "भूमि अभिलेख सत्यापन — Land Record Verification System",
+  title: "BHOOMI ABHILEKH - भूमि अभिलेख",
   description:
-    "Government portal for rural land record verification, 3D boundary visualization, conflict resolution, and weighted RAG farmer assistance.",
+    "Geospatial portal for rural land parcel inspection, boundary overlap analysis, field lookup, and seasonal Haryana crop advisories.",
   keywords: [
     "land records",
     "bhumi abhilekh",
-    "land verification",
+    "haryana panipat crops",
     "polygon visualization",
     "khatauni",
-    "digital india",
   ],
+  icons: {
+    icon: "/images/logo.jpg",
+    apple: "/images/logo.jpg",
+  },
 };
 
 export default function RootLayout({

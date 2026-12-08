@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 
 interface WeatherPayload {
   temp: number | string;
@@ -49,8 +49,8 @@ export async function GET(req: NextRequest) {
       hourly?: { soil_moisture_3_to_9cm?: number[] };
     };
 
-    const temp = wx.current?.temperature_2m ?? "—";
-    const wind = wx.current?.wind_speed_10m ?? "—";
+    const temp = wx.current?.temperature_2m ?? "-";
+    const wind = wx.current?.wind_speed_10m ?? "-";
     const soil = wx.hourly?.soil_moisture_3_to_9cm?.[0] ?? "N/A";
 
     let cropHint = "Suitable for Wheat";
